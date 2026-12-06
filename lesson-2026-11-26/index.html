@@ -65,6 +65,8 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 .kbd{display:flex;gap:10px}.kbd input{flex:1;font:inherit;font-size:22px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;-webkit-user-select:text;user-select:text}
 .msg{font-size:21px;border-radius:14px;padding:10px 16px;background:#fff3ea;color:#8a4b10}
 .msg.good{background:#e6f4ec;color:var(--ok)}
+#syncDot{width:12px;height:12px;border-radius:50%;background:#c9ced6;flex:none}#syncDot[data-s=off]{display:none}#syncDot[data-s=ok]{background:#2f7d5b}#syncDot[data-s=bad]{background:#b3261e}
+.pause{position:fixed;inset:0;background:rgba(31,36,48,.88);color:#fff;display:none;place-items:center;z-index:35;font-size:44px;text-align:center}
 .banner{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:var(--help);color:#fff;padding:12px 26px;border-radius:999px;font-size:21px;display:none;z-index:20;max-width:90vw;text-align:center}
 /* 教師面板 */
 .panel{font-family:"Noto Sans TC","PingFang TC",sans-serif;position:fixed;inset:0 0 0 auto;width:min(480px,94vw);background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .2s;z-index:30;display:flex;flex-direction:column;font-size:17px}
@@ -92,7 +94,7 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
     <span class="tag">練習用</span>
     <div class="title" id="title"></div>
     <div class="dots" id="dots"></div>
-    <button class="tbtn" id="tbtn">老師</button>
+    <i id="syncDot" data-s="off"></i><button class="tbtn" id="tbtn">老師</button>
   </header>
   <main class="main">
     <section class="left" id="left"></section>
@@ -107,6 +109,7 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
   </footer>
 </div>
 <div class="banner" id="banner"></div>
+<div class="pause" id="pauseOv"><div>請看老師</div></div>
 
 <aside class="panel" id="panel" aria-label="教師面板">
   <div class="ph"><span>教師面板</span><div class="row"><button class="tbtn" id="pLock">上鎖並關閉</button><button class="tbtn" id="pClose">關閉</button></div></div>
@@ -124,6 +127,8 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 <div class="modal" id="pin"><div class="box" style="text-align:center"><div id="pinMsg"></div><div id="pinDots" style="font-size:34px;letter-spacing:12px;min-height:44px"></div><div id="pinPad" style="display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center"></div><div class="row" style="justify-content:center"><button id="pinCancel" style="background:#eef1f5;min-height:48px">取消</button></div></div></div>
 <div class="modal" id="modal"><div class="box"><div id="mText"></div><div class="row"><button id="mNo" style="background:#eef1f5;min-height:48px">取消</button><button id="mYes" style="background:#b3261e;color:#fff;min-height:48px">確定清除</button></div></div></div>
 
+<script src="../daji-config.js"></script>
+<script src="../sync.js"></script>
 <script>
 {
 const LESSON='lesson02';
@@ -178,7 +183,7 @@ function openDB(){return new Promise(res=>{try{const r=indexedDB.open('daji-lear
 function put(obj){if(!db){mem.push(obj);return}try{db.transaction('events','readwrite').objectStore('events').add(obj)}catch(e){mem.push(obj)}}
 function allEv(){return new Promise(res=>{if(!db)return res(mem.slice());try{const q=db.transaction('events').objectStore('events').getAll();q.onsuccess=()=>res(q.result.concat(mem));q.onerror=()=>res(mem.slice())}catch(e){res(mem.slice())}})}
 function clearAll(){mem.length=0;return new Promise(res=>{if(!db)return res();try{const t=db.transaction(['events','audio'],'readwrite');t.objectStore('events').clear();t.objectStore('audio').clear();t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})}
-function log(type,data){put({lesson:LESSON,ts:now(),step:S[cur].key,task:S[cur].task,type,data:data||{}});if($('panel').classList.contains('open'))renderLog()}
+function log(type,data){const ev={lesson:LESSON,ts:now(),step:S[cur].key,task:S[cur].task,type,data:data||{}};put(ev);if(window.DajiSync)DajiSync.event(ev);if($('panel').classList.contains('open'))renderLog()}
 
 /* ---------- 注音破音字修正（Bpmf Iansui 的 IVS） ---------- */
 const BP=[['覺得','覺得\u{E01E3}'],['感覺','感覺\u{E01E3}']];
@@ -247,7 +252,7 @@ function render(){
  else if(s.key==='end'){L=`<ul class="list"><li><b>✓</b>量詞練習</li><li><b>✓</b>再聽故事一</li><li><b>✓</b>聽故事二</li></ul>`;R=`<div class="q">今天的課完成了！</div><div class="sub">謝謝${esc(NAME)}。</div>`}
  $('left').innerHTML=L;$('right').innerHTML=R;['left','right','title'].forEach(id=>bpFix($(id)));markPlay();
  $('bDone').classList.toggle('off',!!need());$('bBack').disabled=cur===0;$('bBack').style.opacity=cur===0?.4:1;
- if($('panel').classList.contains('open'))renderPanel()}
+ if($('panel').classList.contains('open'))renderPanel();saveProg();if(window.DajiSync)DajiSync.soon()}
 
 function refresh(){const s=S[cur],x=st[s.key];$('bDone').classList.toggle('off',!!need());const lc=$('leftCount');if(lc&&s.story){const left=STORY[s.story].filter((_,i)=>!x.heard[i+1]).length;lc.textContent=left?`還有 ${left} 句沒聽過。`:'每一句都聽過了！'}}
 /* 這一步還差什麼（回傳提醒文字；空字串代表可以往下） */
@@ -340,9 +345,29 @@ $('pExport').onclick=async()=>{const ev=(await allEv()).filter(x=>x.lesson===LES
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();log('匯出紀錄',{檔名:fn})};
 $('pClear').onclick=()=>{$('mText').textContent='確定要清除這台 iPad 上的所有作答紀錄嗎？請先確認已經匯出。';$('modal').style.display='grid'};
 $('mNo').onclick=()=>$('modal').style.display='none';
-$('mYes').onclick=async()=>{await clearAll();$('modal').style.display='none';renderPanel()};
+$('mYes').onclick=async()=>{await clearAll();try{localStorage.removeItem('daji-prog-'+LESSON)}catch(e){}S.forEach(s=>st[s.key]={tries:[],heard:{},phase:'say'});cur=0;render();$('modal').style.display='none';renderPanel()};
 
+/* ---------- 雲端同步：讓老師在自己的裝置上查看與操作 ---------- */
+function stepSum(s){const x=st[s.key];if(s.kind!=='q'&&s.kind!=='mw'&&s.kind!=='mood'&&s.kind!=='bye')return {done:!!x.completed};
+ return {said:x.tries.slice(-4).map(t=>t.text),r:x.result||'',opt:x.choice||'',src:x.srcResult||'',mark:x.mark||''}}
+function syncState(){const s=S[cur],x=st[s.key];let d={kind:s.kind||'',need:need()};
+ if(s.kind==='q')d=Object.assign(d,{q:nm(s.q.q),ans:s.q.ans,src:s.q.src,phase:x.phase,msg:x.msg||''});
+ if(s.kind==='mw')d=Object.assign(d,{q:s.m[1],ans:s.m[1],phase:x.phase});
+ if(s.story)d.heard=x.heard;
+ return {lesson:LESSON,lessonTitle:document.title,cur,key:s.key,title:s.title,paused:$('pauseOv').style.display==='grid',detail:d,steps:S.map(t=>({key:t.key,title:t.title})),results:S.map(stepSum),ts:now()}}
+function remote(c){const a=c.arg||{};log('老師遠端指令',{指令:c.type,參數:a});
+ if(c.type==='jump'&&a.to>=0&&a.to<S.length){stopAll();cur=a.to;render()}
+ else if(c.type==='next'&&cur<S.length-1){stopAll();cur++;render()}
+ else if(c.type==='prev'&&cur>0){stopAll();cur--;render()}
+ else if(c.type==='pass'){const x=st[S[cur].key];x.completed=true;x.phase='done';x.result=(x.result||'')+'（老師判定答對）';advance()}
+ else if(c.type==='pause'){stopAll();$('pauseOv').style.display='grid';DajiSync.soon()}
+ else if(c.type==='resume'){$('pauseOv').style.display='none';DajiSync.soon()}
+ else if(c.type==='mark'&&a.key&&st[a.key]){st[a.key].mark=a.v;if($('panel').classList.contains('open'))renderPanel();DajiSync.soon()}}
+/* 進度存在這台 iPad：不小心重新整理也能接著做（12 小時內） */
+function saveProg(){lsSet('daji-prog-'+LESSON,JSON.stringify({cur,st,t:Date.now()}))}
+try{const pg=JSON.parse(lsGet('daji-prog-'+LESSON,'null'));if(pg&&Date.now()-pg.t<12*3600e3&&pg.st){Object.keys(pg.st).forEach(k=>{if(st[k])st[k]=Object.assign(st[k],pg.st[k])});cur=Math.min(pg.cur||0,S.length-1)}}catch(e){}
 openDB();render();
+if(window.DajiSync)DajiSync.init({getState:syncState,onCmd:remote});
 }
 </script>
 </body>

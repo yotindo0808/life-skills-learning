@@ -1,0 +1,63 @@
+/* 大吉學習站｜學生端雲端同步
+ * - 學生連結帶 ?s=學生金鑰，第一次打開後記在這台 iPad，之後不用再帶。
+ * - 每 5 秒把新的作答紀錄與目前進度傳給老師，同時取回老師的指令。
+ * - 沒網路時先存在 iPad，連上後補傳。沒有設定後端網址時完全不動作。
+ */
+window.DajiSync = (function () {
+  const API = (window.DAJI_CONFIG || {}).api || '';
+  const ls = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  let key = '', getState = null, onCmd = null, queue = [], lastCmd = -1, busy = false, enabled = false, lastPush = 0, soonT = null, status = 'off';
+
+  function init(opt) {
+    getState = opt.getState; onCmd = opt.onCmd;
+    try {
+      const s = new URLSearchParams(location.search).get('s');
+      if (s) { ls.set('daji-skey', s); history.replaceState(null, '', location.pathname + location.hash); }
+    } catch (e) {}
+    key = ls.get('daji-skey', '');
+    lastCmd = Number(ls.get('daji-lastcmd', '-1'));
+    try { queue = JSON.parse(ls.get('daji-queue', '[]')) || []; } catch (e) { queue = []; }
+    enabled = !!(API && key);
+    setStatus(enabled ? 'wait' : 'off');
+    if (!enabled) return;
+    tick();
+    setInterval(() => { if (!document.hidden) tick(); }, 5000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  }
+  function saveQueue() { ls.set('daji-queue', JSON.stringify(queue.slice(-500))); }
+  function event(e) { if (!enabled) return; queue.push(e); if (queue.length > 500) queue = queue.slice(-500); saveQueue(); }
+  function soon() {
+    if (!enabled) return;
+    clearTimeout(soonT);
+    soonT = setTimeout(tick, Math.max(300, 1500 - (Date.now() - lastPush)));
+  }
+  async function tick() {
+    if (!enabled || busy) return;
+    busy = true; lastPush = Date.now();
+    const evs = queue.slice(0, 100);
+    let state = null;
+    try { state = getState ? getState() : null; } catch (e) {}
+    try {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'push', key, events: evs, state, lastCmd }) });
+      const j = await r.json();
+      if (!j.ok) { setStatus('bad', j.err); busy = false; return; }
+      queue.splice(0, evs.length); saveQueue();
+      if (lastCmd < 0) lastCmd = Number(j.maxCmd) || 0;
+      (j.cmds || []).forEach(c => { if (c.id > lastCmd) { lastCmd = c.id; try { onCmd && onCmd(c); } catch (e) {} } });
+      ls.set('daji-lastcmd', String(lastCmd));
+      setStatus('ok');
+    } catch (e) { setStatus('wait'); }
+    busy = false;
+  }
+  function setStatus(s, msg) {
+    status = s;
+    const el = document.getElementById('syncDot');
+    if (!el) return;
+    el.dataset.s = s;
+    el.title = { off: '沒有雲端同步', wait: '連線中', ok: '已連線', bad: '連線設定有問題：' + (msg || '') }[s];
+  }
+  return { init, event, soon, push: tick, get status() { return status; }, get enabled() { return enabled; } };
+})();

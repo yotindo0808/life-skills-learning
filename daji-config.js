@@ -1,0 +1,4 @@
+/* 大吉學習站設定：雲端同步後端網址（Google Apps Script 網頁應用程式）。留空 = 不同步，只存在 iPad。 */
+window.DAJI_CONFIG = {
+  api: ''
+};
