@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>數感小站</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/bpmf-iansui@5.3.1/index.css" rel="stylesheet">
+<style>
+/* 數感小站：先用錢幣排出來，再回答。答錯換新數字，連續 3 題一次就對才算會 */
+:root{color-scheme:light;--bg:#fbfaf7;--ink:#1f2430;--muted:#5b6170;--left:#e3eef7;--line:#d5dbe3;--accent:#e8772e;--ok:#2f7d5b;--help:#3a6fb0;--warn:#fff4e5;--bill:#cfe3d2;--coin10:#e3c77a;--coin1:#c9ced6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:22px/1.5 "Bpmf Iansui","Noto Sans TC","PingFang TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{touch-action:manipulation;font:inherit;color:inherit;border:0;cursor:pointer;border-radius:16px;min-height:56px;padding:8px 18px}
+button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
+.app{display:grid;grid-template-rows:64px 1fr 96px;height:100vh;height:100dvh}
+.top{display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:#fff}
+.tag{font-size:16px;background:var(--warn);color:#8a4b10;padding:4px 12px;border-radius:999px}
+.title{font-size:22px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.streak{display:flex;gap:6px;align-items:center;font-size:17px;color:var(--muted)}
+.streak i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:inline-block}
+.streak i.on{background:var(--ok);border-color:var(--ok)}
+.tbtn{font-family:"Noto Sans TC","PingFang TC",sans-serif;min-height:44px;font-size:17px;background:#eef1f5;color:var(--muted);padding:6px 16px}
+#syncDot{width:12px;height:12px;border-radius:50%;background:#c9ced6;flex:none}#syncDot[data-s=off]{display:none}#syncDot[data-s=ok]{background:#2f7d5b}#syncDot[data-s=bad]{background:#b3261e}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:0}
+.left{background:var(--left);padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;overflow:auto}
+.right{padding:22px 26px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.q{font-size:28px;line-height:1.4}
+.sub{color:var(--muted);font-size:20px}
+.msg{font-size:21px;border-radius:14px;padding:10px 16px;background:#fff3ea;color:#8a4b10}.msg.good{background:#e6f4ec;color:var(--ok)}
+.bottom{display:flex;gap:12px;align-items:center;padding:0 20px;border-top:1px solid var(--line);background:#fff}
+.big{font-size:22px;min-height:68px;padding:0 22px}
+.done{background:var(--accent);color:#fff;font-size:24px;padding:0 30px}.done.off{background:#e9d3c3}
+.again{background:#eef1f5}.helpb{background:#e7effa;color:var(--help)}
+.spacer{flex:1}
+/* 錢幣排列 */
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.side{background:#fff;border-radius:18px;padding:12px;display:grid;gap:8px;align-content:start;border:3px solid transparent}
+.side.ok{border-color:var(--ok)}.side.no{border-color:var(--accent)}
+.num{font-family:"Noto Sans TC",sans-serif;font-size:46px;font-weight:700;text-align:center;line-height:1.1}
+.pv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-size:16px;color:var(--muted)}
+.pv b{display:block;font-family:"Noto Sans TC",sans-serif;font-size:28px;color:var(--ink)}
+.row3{display:grid;grid-template-columns:74px minmax(0,1fr) 44px 44px;white-space:nowrap;gap:6px;align-items:center;font-size:17px}
+.row3 button{min-height:44px;padding:0;font-size:24px;background:#eef1f5}
+.pile{display:flex;flex-wrap:wrap;gap:3px;min-height:34px;align-items:center}
+.bill{width:42px;height:24px;border-radius:4px;background:var(--bill);border:1.5px solid #6b8f71;font:11px/21px "Noto Sans TC",sans-serif;text-align:center;color:#2f4b34}
+.c10{width:26px;height:26px;border-radius:50%;background:var(--coin10);border:1.5px solid #9a7d2c;font:10px/23px "Noto Sans TC",sans-serif;text-align:center}
+.c5{width:24px;height:24px;border-radius:50%;background:#d9d2b8;border:1.5px solid #8a8160;font:10px/21px "Noto Sans TC",sans-serif;text-align:center}
+.c1{width:20px;height:20px;border-radius:50%;background:var(--coin1);border:1.5px solid #7d8591;font:9px/17px "Noto Sans TC",sans-serif;text-align:center}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pick button{background:#fff;border:3px solid var(--line);font-family:"Noto Sans TC",sans-serif;font-size:40px;font-weight:700;min-height:96px}
+.pick button.sel{border-color:var(--accent);background:#fff3ea}
+/* 十格框 */
+.frame{display:grid;grid-template-columns:repeat(5,64px);grid-template-rows:repeat(2,64px);gap:6px;background:#fff;padding:10px;border-radius:16px}
+.frame button{min-height:0;padding:0;border-radius:50%;background:#eef1f5;border:2px dashed #b9c2cd}
+.frame button.has{background:var(--help);border:2px solid var(--help)}
+.frame button.add{background:var(--accent);border:2px solid var(--accent)}
+/* 數字鍵盤 */
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:8px}
+.pad button{min-height:64px;font-family:"Noto Sans TC",sans-serif;font-size:30px;background:#fff;border:2px solid var(--line)}
+.entry{font-family:"Noto Sans TC",sans-serif;font-size:44px;font-weight:700;background:#fff;border:3px solid var(--line);border-radius:16px;min-width:180px;text-align:center;padding:4px 16px;min-height:72px}
+/* 跳數 */
+.groups{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.grp{background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px;min-height:0;display:grid;gap:6px;justify-items:center;min-width:110px}
+.grp.on{border-color:var(--ok)}
+.grp .tot{font-family:"Noto Sans TC",sans-serif;font-size:30px;font-weight:700;color:var(--ok);min-height:40px}
+.eq{font-family:"Noto Sans TC",sans-serif;font-size:34px;font-weight:700;background:#fff;border-radius:14px;padding:8px 18px}
+.mods{display:grid;gap:12px;width:100%;max-width:520px}
+.mods button{background:#fff;border:3px solid var(--line);text-align:left;font-size:24px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.mods button small{font-size:17px;color:var(--muted)}
+.banner{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:var(--help);color:#fff;padding:12px 26px;border-radius:999px;font-size:21px;display:none;z-index:20;max-width:90vw;text-align:center}
+.pause{position:fixed;inset:0;background:rgba(31,36,48,.88);color:#fff;display:none;place-items:center;z-index:35;font-size:44px}
+/* 教師面板 */
+.panel{font-family:"Noto Sans TC","PingFang TC",sans-serif;position:fixed;inset:0 0 0 auto;width:min(460px,94vw);background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .2s;z-index:30;display:flex;flex-direction:column;font-size:17px}
+.panel.open{transform:none}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.pb{padding:12px 16px;overflow:auto;display:grid;gap:14px;align-content:start;-webkit-user-select:text;user-select:text}
+.pb h4{margin:0 0 6px;font-size:16px;color:var(--muted)}
+.pb button{min-height:44px;font-size:16px;background:#eef1f5;padding:6px 12px;border-radius:12px}
+.pb .pri{background:var(--accent);color:#fff}
+.pb table{width:100%;border-collapse:collapse;font-size:15px}.pb td,.pb th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+.log{font-size:14px;color:var(--muted);max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;place-items:center;z-index:40}
+.modal .box{font-family:"Noto Sans TC","PingFang TC",sans-serif;background:#fff;border-radius:18px;padding:22px;max-width:420px;font-size:19px;display:grid;gap:14px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><span class="tag">練習用</span><div class="title" id="title">數感小站</div><div class="streak" id="streak"></div><i id="syncDot" data-s="off"></i><button class="tbtn" id="tbtn">老師</button></header>
+  <main class="main"><section class="left" id="left"></section><section class="right" id="right"></section></main>
+  <footer class="bottom"><button class="big again" id="bHome">換單元</button><button class="big again" id="bAgain">再聽一次題目</button><button class="big helpb" id="bHelp">我需要幫忙</button><span class="spacer"></span><button class="big done" id="bDone">我做好了</button></footer>
+</div>
+<div class="banner" id="banner"></div>
+<div class="pause" id="pauseOv"><div>請看老師</div></div>
+<aside class="panel" id="panel" aria-label="教師面板">
+  <div class="ph"><span>教師面板</span><div class="row"><button class="tbtn" id="pLock">上鎖並關閉</button><button class="tbtn" id="pClose">關閉</button></div></div>
+  <div class="pb">
+    <div><h4>目前</h4><div id="pNow"></div></div>
+    <div class="row"><button class="pri" id="pSkip">換下一題（不計分）</button><button id="pHome">回到選單元</button></div>
+    <div><h4>各單元結果（今天）</h4><table><thead><tr><th>單元</th><th>做了</th><th>一次就對</th><th>目前連續</th></tr></thead><tbody id="pStats"></tbody></table></div>
+    <div><h4>最近的動作</h4><div class="log" id="pLog"></div></div>
+    <div class="row"><button class="pri" id="pExport">匯出紀錄</button><button id="pClear">清除今天的紀錄</button></div>
+  </div>
+</aside>
+<div class="modal" id="pin"><div class="box" style="text-align:center"><div id="pinMsg"></div><div id="pinDots" style="font-size:34px;letter-spacing:12px;min-height:44px"></div><div id="pinPad" style="display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center"></div><div class="row" style="justify-content:center"><button id="pinCancel" style="background:#eef1f5;min-height:48px">取消</button></div></div></div>
+<div class="modal" id="modal"><div class="box"><div id="mText"></div><div class="row"><button id="mNo" style="background:#eef1f5;min-height:48px">取消</button><button id="mYes" style="background:#b3261e;color:#fff;min-height:48px">確定清除</button></div></div></div>
+
+<script src="../daji-config.js"></script>
+<script src="../sync.js"></script>
+<script>
+{
+const LESSON='numsense';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const now=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`};
+const today=()=>now().slice(0,10);
+const lsGet=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const NEED=3; /* 連續幾題一次就對，算這個單元會了 */
+
+const MODS=[
+ {id:'cmp',title:'比大小',desc:'用錢排出來，再比哪個多'},
+ {id:'ten',title:'合十',desc:'還差幾個才是 10'},
+ {id:'skip',title:'一組一組數',desc:'2 個、5 個、10 個一數，再變成乘法'}];
+
+/* ---------- 紀錄 ---------- */
+let D;try{D=JSON.parse(lsGet('daji-ns-'+today(),'null'))}catch(e){D=null}
+if(!D)D={stats:{cmp:{n:0,first:0,streak:0},ten:{n:0,first:0,streak:0},skip:{n:0,first:0,streak:0}},log:[]};
+let mod=null,prob=null;
+function save(){lsSet('daji-ns-'+today(),JSON.stringify(D))}
+function log(type,data){const ev={lesson:LESSON,ts:now(),step:mod||'menu',task:mod?MODS.find(m=>m.id===mod).title:'選單元',type,data:data||{}};D.log.push(ev);if(D.log.length>800)D.log=D.log.slice(-800);save();if(window.DajiSync)DajiSync.event(ev);if($('panel').classList.contains('open'))renderPanel()}
+
+/* ---------- 朗讀 ---------- */
+let voice=null;function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh/i.test(x.lang))||null}catch(e){}}
+if(window.speechSynthesis){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function speak(t){if(!t||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+function note(m){const b=$('banner');b.textContent=m;b.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>b.style.display='none',2800)}
+
+/* 數字的唸法：150 → 一百五十 */
+const CN='零一二三四五六七八九';
+function say(n){if(n===0)return '零';const h=Math.floor(n/100),t=Math.floor(n%100/10),o=n%10;let s='';
+ if(h)s+=(h===2?'兩':CN[h])+'百';if(t)s+=(t===1&&!h?'':CN[t])+'十';else if(h&&o)s+='零';if(o)s+=CN[o];return s}
+
+/* ---------- 錢幣圖 ---------- */
+function coins(h,t,o){return '<span class="bill">100元</span>'.repeat(h)+'<span class="c10">10</span>'.repeat(t)+'<span class="c1">1</span>'.repeat(o)}
+function pvBox(n){const h=Math.floor(n/100),t=Math.floor(n%100/10),o=n%10;return `<div class="pv"><span>百<b>${n>=100?h:''}</b></span><span>十<b>${n>=10?t:''}</b></span><span>個<b>${o}</b></span></div>`}
+
+/* ---------- 出題 ---------- */
+function makeCmp(){const kind=rnd(1,4);let a,b;
+ if(kind===1){a=rnd(11,98);do{b=rnd(11,98)}while(Math.floor(a/10)===Math.floor(b/10))}      /* 兩位數，十位不同 */
+ else if(kind===2){a=rnd(101,399);b=rnd(12,98);if(b%10===0)b++}                              /* 三位數對兩位數，例如 150 和 45 */
+ else if(kind===3){let x=rnd(1,9),y=rnd(1,9);while(y===x)y=rnd(1,9);a=x*10+y;b=y*10+x;if(Math.random()<.5){const h=rnd(1,3);a+=h*100;b=h*100+(b)}} /* 數字順序反過來，例如 12 和 21 */
+ else{const h=rnd(1,4);a=h*100+rnd(10,99);do{b=h*100+rnd(10,99)}while(Math.floor(a%100/10)===Math.floor(b%100/10))} /* 百位一樣，比十位 */
+ if(Math.random()<.5)[a,b]=[b,a];
+ const askMore=Math.random()<.6;
+ return {type:'cmp',a,b,askMore,ans:askMore?Math.max(a,b):Math.min(a,b),build:{a:[0,0,0],b:[0,0,0]},phase:'build',buildWrong:0,kind}}
+function makeTen(){const n=rnd(1,9);const money=Math.random()<.4;return {type:'ten',n,money,ans:10-n,filled:0,phase:'fill',entry:''}}
+function makeSkip(){const m=pickOne([10,10,5,5,2]);const k=rnd(2,m===10?6:5);return {type:'skip',m,k,ans:m*k,tapped:0,phase:'count',entry:''}}
+function newProb(){prob=mod==='cmp'?makeCmp():mod==='ten'?makeTen():makeSkip();prob.first=true;prob.msg='';log('新題目',desc(prob));render();speak(qText())}
+function desc(p){if(!p)return {};if(p.type==='cmp')return {題目:`${p.a} 和 ${p.b}，哪個比較${p.askMore?'多':'少'}`,答案:p.ans};if(p.type==='ten')return {題目:`${p.n}${p.money?'元':'個'}，還差幾${p.money?'元':'個'}是 10`,答案:p.ans};return {題目:`${p.k} 個 ${p.m}`,答案:p.ans}}
+function qText(){const p=prob;if(!p)return '請選一個單元。';
+ if(p.type==='cmp')return p.phase==='build'?`先用錢排出${say(p.a)}元和${say(p.b)}元。`:`哪一個比較${p.askMore?'多':'少'}？`;
+ if(p.type==='ten')return p.phase==='fill'?`有${p.n}${p.money?'元':'個'}，把它補到十。`:`你補了幾${p.money?'元':'個'}？`;
+ return p.phase==='count'?`一組有${p.m}元，有${p.k}組。一組一組按，一組一組數。`:`一共是多少元？`}
+
+/* ---------- 畫面 ---------- */
+function streakView(){if(!mod){$('streak').innerHTML='';return}const s=D.stats[mod].streak;$('streak').innerHTML=`連續一次就對 ${Array.from({length:NEED},(_,i)=>`<i class="${i<s?'on':''}"></i>`).join('')}`}
+function render(){
+ streakView();$('title').textContent=mod?'數感小站｜'+MODS.find(m=>m.id===mod).title:'數感小站';
+ let L='',R='';const p=prob;
+ if(!mod){L=`<div class="mods">${MODS.map(m=>{const s=D.stats[m.id];return `<button data-mod="${m.id}"><span>${m.title}<br><small>${m.desc}</small></span><small>${s.streak>=NEED?'今天過關了':''}</small></button>`}).join('')}</div>`;
+  R=`<div class="q">今天要練哪一個？</div><div class="sub">每一題都要先排出來或數出來，再回答。</div><div class="sub">連續 ${NEED} 題一次就對，這個單元就過關。答錯也沒關係，會換新的數字再來。</div>`}
+ else if(p.type==='cmp'){
+  const side=(k)=>{const n=p[k],b=p.build[k];const ok=p.checked?(b[0]*100+b[1]*10+b[2]===n&&b[0]===Math.floor(n/100)&&b[1]===Math.floor(n%100/10)):null;
+   return `<div class="side ${ok===true?'ok':ok===false?'no':''}"><div class="num">${n}</div>${p.showPv?pvBox(n):''}
+   ${[['100 元',0],['10 元',1],['1 元',2]].map(([lab,i])=>`<div class="row3"><span>${lab}</span><span>${b[i]} 個</span><button data-b="${k}${i}-" ${p.phase!=='build'?'disabled':''}>－</button><button data-b="${k}${i}+" ${p.phase!=='build'?'disabled':''}>＋</button></div>`).join('')}
+   <div class="pile">${coins(b[0],b[1],b[2])}</div></div>`};
+  L=`<div class="sides">${side('a')}${side('b')}</div>`;
+  if(p.phase==='build')R=`<div class="q">先用錢排出 <b>${p.a}</b> 元和 <b>${p.b}</b> 元。</div><div class="sub">按「＋」放錢，按「－」拿走。排好了，按「我做好了」。</div>`;
+  else R=`<div class="q">哪一個比較<b>${p.askMore?'多':'少'}</b>？</div><div class="sub">先看百元，再看十元，最後看一元。</div><div class="pick">${[p.a,p.b].map(n=>`<button data-pick="${n}" class="${p.choice===n?'sel':''}" ${p.phase==='done'?'disabled':''}>${n}</button>`).join('')}</div>`}
+ else if(p.type==='ten'){
+  L=`<div class="sub" style="font-size:22px">${p.money?`有 ${p.n} 元（一格是 1 元）`:`有 ${p.n} 個`}</div><div class="frame">${Array.from({length:10},(_,i)=>`<button data-cell="${i}" class="${i<p.n?'has':i<p.n+p.filled?'add':''}" aria-label="第${i+1}格"></button>`).join('')}</div><div class="sub">藍色是原本的，橘色是你補的</div>`;
+  if(p.phase==='fill')R=`<div class="q">有 ${p.n}${p.money?' 元':' 個'}。<br>把空格補滿，變成 10。</div><div class="sub">一格一格點。補滿了，按「我做好了」。</div>`;
+  else R=`<div class="q">你補了幾${p.money?'元':'個'}？</div><div class="entry" id="entry">${esc(p.entry)}</div>${pad(p.phase==='done')}`}
+ else{
+  L=`<div class="groups">${Array.from({length:p.k},(_,i)=>`<button class="grp ${i<p.tapped?'on':''}" data-grp="${i}" ${p.phase!=='count'?'disabled':''}><div class="pile" style="justify-content:center;max-width:${p.m===10?150:120}px">${p.m===10?'<span class="c10">10</span>':p.m===5?'<span class="c5">5</span>':'<span class="c1">1</span><span class="c1">1</span>'}</div><div>${p.m} 元</div><div class="tot">${i<p.tapped&&p.phase==='count'?(i+1)*p.m:''}</div></button>`).join('')}</div>${p.phase==='done'?`<div class="eq">${p.k} 個 ${p.m} 元 ＝ ${p.m} × ${p.k} ＝ ${p.ans}</div>`:''}`;
+  if(p.phase==='count')R=`<div class="q">一組是 ${p.m} 元，有 ${p.k} 組。</div><div class="sub">從左邊開始，一組一組按，跟著唸：${Array.from({length:Math.min(3,p.k)},(_,i)=>(i+1)*p.m).join('、')}……</div>`;
+  else R=`<div class="q">一共是多少元？</div><div class="entry" id="entry">${esc(p.entry)}</div>${pad(p.phase==='done')}`}
+ if(p&&p.msg)R+=`<div class="msg ${p.msgGood?'good':''}">${esc(p.msg)}</div>`;
+ $('left').innerHTML=L;$('right').innerHTML=R;$('bDone').classList.toggle('off',!!need());
+ if($('panel').classList.contains('open'))renderPanel();if(window.DajiSync)DajiSync.soon()}
+function pad(dis){return `<div class="pad">${['1','2','3','4','5','6','7','8','9','⌫','0','清除'].map(k=>`<button data-k="${k}" ${dis?'disabled':''} style="${k.length>1?'font-size:20px':''}">${k}</button>`).join('')}</div>`}
+
+/* 還差什麼 */
+function need(){const p=prob;if(!mod)return '先選一個單元。';if(!p)return '';
+ if(p.phase==='done')return '';
+ if(p.type==='cmp'){if(p.phase==='build'){const t=p.build.a.concat(p.build.b).reduce((x,y)=>x+y,0);return t?'':'先用錢排出來喔。'}return p.choice!=null?'':'先點一個數字。'}
+ if(p.type==='ten'){if(p.phase==='fill')return p.n+p.filled===10?'':'先把空格補滿。';return p.entry?'':'先按數字。'}
+ if(p.phase==='count')return p.tapped===p.k?'':'先一組一組按完。';return p.entry?'':'先按數字。'}
+
+/* 一題的結果 */
+function result(ok,msg){const p=prob,s=D.stats[mod];s.n++;
+ const first=ok&&p.first;if(first){s.first++;s.streak++}else s.streak=0;
+ p.phase='done';p.msg=msg;p.msgGood=ok;log('完成一題',Object.assign(desc(p),{一次就對:first,連續:s.streak}));save();
+ if(s.streak===NEED){p.msg=msg+` 連續 ${NEED} 題一次就對，過關了！`;speak('過關了！')}
+ render()}
+
+function next(){const p=prob;const n=need();if(n)return note(n);
+ if(!mod)return;
+ if(p.phase==='done')return newProb();
+ if(p.type==='cmp'){
+  if(p.phase==='build'){const ok=['a','b'].every(k=>{const b=p.build[k],n=p[k];return b[0]===Math.floor(n/100)&&b[1]===Math.floor(n%100/10)&&b[2]===n%10});
+   const sum=k=>p.build[k][0]*100+p.build[k][1]*10+p.build[k][2];
+   log('排錢',{排的:`${sum('a')}、${sum('b')}`,正確:ok});
+   if(ok){p.phase='pick';p.checked=false;p.msg='排對了！';p.msgGood=true;render();return speak(qText())}
+   p.buildWrong++;p.first=false;p.checked=true;
+   if(p.buildWrong===1){p.msg=`再看一次數字。${p.a} 是幾個百元、幾個十元、幾個一元？`;p.msgGood=false;return render()}
+   p.showPv=true;p.msg='看數字下面的「百、十、個」，照著排。';p.msgGood=false;return render()}
+  const ok=p.choice===p.ans;const big=Math.max(p.a,p.b),sm=Math.min(p.a,p.b);
+  const hb=Math.floor(big/100),hs=Math.floor(sm/100);
+  const why=hb!==hs?`${big} 有 ${hb} 張百元，${sm} 有 ${hs} 張百元`:`${hb?'百元一樣多':'兩個都沒有百元'}，${big} 有 ${Math.floor(big%100/10)} 個十元，${sm} 有 ${Math.floor(sm%100/10)} 個十元`;
+  const so=p.askMore?`${big} 比較多`:`${sm} 比較少`;
+  log('比大小',{選:p.choice,正確:ok});
+  return result(ok,ok?`對！${why}，所以 ${so}。`:`答案是 ${p.ans}。${why}，所以 ${so}。下一題換新的數字。`)}
+ if(p.type==='ten'){if(p.phase==='fill'){p.phase='ask';render();return speak(qText())}
+  const v=+p.entry;const ok=v===p.ans;log('合十',{答:v,正確:ok});
+  return result(ok,ok?`對！${p.n} 和 ${p.ans} 合起來是 10。`:`你補了 ${p.ans} 格，所以是 ${p.ans}。${p.n} 和 ${p.ans} 合起來是 10。下一題換新的數字。`)}
+ if(p.phase==='count'){p.phase='ask';render();return speak(qText())}
+ const v=+p.entry;const ok=v===p.ans;log('跳數',{答:v,正確:ok});
+ return result(ok,ok?`對！${p.k} 個 ${p.m} 元是 ${p.ans} 元。`:`答案是 ${p.ans} 元。一組一組數：${Array.from({length:p.k},(_,i)=>(i+1)*p.m).join('、')}。下一題換新的數字。`)}
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('.panel')||t.closest('.modal'))return;const p=prob;
+ if(t.dataset.mod){mod=t.dataset.mod;log('選單元',{單元:mod});return newProb()}
+ if(t.dataset.b&&p&&p.phase==='build'){const k=t.dataset.b[0],i=+t.dataset.b[1],d=t.dataset.b[2]==='+'?1:-1;p.build[k][i]=Math.max(0,Math.min(9,p.build[k][i]+d));p.checked=false;return render()}
+ if(t.dataset.pick&&p&&p.phase==='pick'){p.choice=+t.dataset.pick;return render()}
+ if(t.dataset.cell!==undefined&&p&&p.phase==='fill'){const i=+t.dataset.cell;if(i===p.n+p.filled&&p.n+p.filled<10)p.filled++;else if(i===p.n+p.filled-1)p.filled--;else if(i>=p.n)note('一格一格點，從最前面的空格開始。');return render()}
+ if(t.dataset.grp!==undefined&&p&&p.phase==='count'){const i=+t.dataset.grp;if(i!==p.tapped){note('從左邊開始，一組一組按。');return}p.tapped++;speak(String(p.tapped*p.m));return render()}
+ if(t.dataset.k&&p&&(p.phase==='ask')){const k=t.dataset.k;if(k==='⌫')p.entry=p.entry.slice(0,-1);else if(k==='清除')p.entry='';else if(p.entry.length<3)p.entry+=k;const el=$('entry');if(el)el.textContent=p.entry;$('bDone').classList.toggle('off',!!need());return}});
+$('bDone').onclick=next;
+$('bHome').onclick=()=>{mod=null;prob=null;log('回到選單元',{});render();speak('今天要練哪一個？')};
+$('bAgain').onclick=()=>speak(qText());
+$('bHelp').onclick=()=>{log('我需要幫忙',{});note('老師知道了，等一下喔。')};
+
+/* ---------- 教師面板 ---------- */
+let PIN=lsGet('daji-pin',''),pinIn='',pinNew='',pinOk=false;
+function pinShow(){$('pinMsg').textContent=!PIN?(pinNew?'請再輸入一次，確認密碼':'第一次使用：請設定 4 位數的教師密碼'):'請輸入教師密碼';$('pinDots').textContent='●'.repeat(pinIn.length)+'○'.repeat(4-pinIn.length)}
+$('pinPad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-pk="${k}" style="min-height:64px;font-size:26px;background:#eef1f5">${k}</button>`:'<span></span>').join('');
+$('pinPad').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;const k=b.dataset.pk;if(k==='⌫'){pinIn=pinIn.slice(0,-1);return pinShow()}
+ if(pinIn.length<4)pinIn+=k;pinShow();if(pinIn.length<4)return;const v=pinIn;pinIn='';
+ setTimeout(()=>{if(!PIN){if(!pinNew){pinNew=v;return pinShow()}if(v===pinNew){PIN=v;lsSet('daji-pin',PIN);pinOk=true;closePin();openP()}else{pinNew='';$('pinMsg').textContent='兩次不一樣，請重新設定';$('pinDots').textContent='○○○○'}return}
+  if(v===PIN){pinOk=true;closePin();openP()}else{$('pinMsg').textContent='密碼不對，請再試一次';$('pinDots').textContent='○○○○';log('教師密碼錯誤',{})}},150)};
+function closePin(){$('pin').style.display='none';pinIn='';pinNew=''}
+$('pinCancel').onclick=closePin;
+function openP(){$('panel').classList.add('open');renderPanel()}
+$('tbtn').onclick=()=>{if(pinOk)return openP();pinIn='';pinNew='';pinShow();$('pin').style.display='grid'};
+$('pClose').onclick=()=>$('panel').classList.remove('open');
+$('pLock').onclick=()=>{$('panel').classList.remove('open');pinOk=false};
+$('pSkip').onclick=()=>{if(!mod)return;log('老師換題',{});newProb()};
+$('pHome').onclick=()=>$('bHome').click();
+function renderPanel(){$('pNow').textContent=mod?`${MODS.find(m=>m.id===mod).title}｜${desc(prob).題目||''}｜答案 ${prob?prob.ans:''}`:'選單元畫面';
+ $('pStats').innerHTML=MODS.map(m=>{const s=D.stats[m.id];return `<tr><td>${m.title}</td><td>${s.n}</td><td>${s.first}</td><td>${s.streak}${s.streak>=NEED?'（過關）':''}</td></tr>`}).join('');
+ $('pLog').innerHTML=D.log.slice(-40).reverse().map(x=>`<div>${esc(x.ts.slice(11,19))}｜${esc(x.task)}｜${esc(x.type)}${Object.keys(x.data).length?'：'+esc(JSON.stringify(x.data).replace(/[{}"]/g,'')):''}</div>`).join('')||'還沒有紀錄'}
+$('pExport').onclick=()=>{const out={頁面:'數感小站',日期:today(),匯出時間:now(),各單元:MODS.map(m=>Object.assign({單元:m.title},D.stats[m.id])),紀錄:D.log};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download=`numsense_${today().replace(/-/g,'')}.json`;document.body.appendChild(a);a.click();a.remove()};
+$('pClear').onclick=()=>{$('mText').textContent='確定要清除今天的數感小站紀錄嗎？請先確認已經匯出。';$('modal').style.display='grid'};
+$('mNo').onclick=()=>$('modal').style.display='none';
+$('mYes').onclick=()=>{D={stats:{cmp:{n:0,first:0,streak:0},ten:{n:0,first:0,streak:0},skip:{n:0,first:0,streak:0}},log:[]};save();mod=null;prob=null;$('modal').style.display='none';render()};
+
+/* ---------- 雲端同步 ---------- */
+const STEPS=[{key:'menu',title:'選單元'}].concat(MODS.map(m=>({key:m.id,title:m.title})));
+function syncState(){const i=mod?MODS.findIndex(m=>m.id===mod)+1:0;const d=desc(prob);
+ return {lesson:LESSON,lessonTitle:'數感小站',cur:i,key:mod||'menu',title:(mod?MODS[i-1].title:'選單元')+(prob?'｜'+(d.題目||''):''),paused:$('pauseOv').style.display==='grid',
+  detail:{kind:'math',q:d.題目||'',ans:prob?String(prob.ans):'',need:need(),phase:prob?prob.phase:''},
+  steps:STEPS,results:STEPS.map(s=>s.key==='menu'?{done:false}:{said:[],r:`做了 ${D.stats[s.key].n} 題，一次就對 ${D.stats[s.key].first} 題，目前連續 ${D.stats[s.key].streak}`,mark:''}),ts:now()}}
+function remote(c){const a=c.arg||{};log('老師遠端指令',{指令:c.type,參數:a});
+ if(c.type==='jump'){if(a.to===0){$('bHome').click()}else if(MODS[a.to-1]){mod=MODS[a.to-1].id;newProb()}}
+ else if(c.type==='next'||c.type==='pass'){if(mod)newProb()}
+ else if(c.type==='prev'){$('bHome').click()}
+ else if(c.type==='pause'){$('pauseOv').style.display='grid';DajiSync.soon()}
+ else if(c.type==='resume'){$('pauseOv').style.display='none';DajiSync.soon()}}
+render();
+if(window.DajiSync)DajiSync.init({getState:syncState,onCmd:remote});
+}
+</script>
+</body>
+</html>
