@@ -13,6 +13,18 @@
       "desc": "用錢排排看：比大小、合十、一組一組數。",
       "href": "./numsense/",
       "icon": "🪙"
+    },
+    {
+      "title": "聽故事練習",
+      "desc": "短句聽讀與故事閱讀。",
+      "href": "./story-practice/",
+      "icon": "🎧"
+    },
+    {
+      "title": "打字練習",
+      "desc": "在舊版首頁的「數位打字與訊息表達」裡。",
+      "href": "./old-course/",
+      "icon": "⌨️"
     }
   ],
   "lessons": [

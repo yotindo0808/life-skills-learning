@@ -50,7 +50,7 @@ a.card.new{border-color:var(--accent)}
     <section><h2>上課的頁面</h2><div class="grid" id="lessons"></div></section>
     <div id="err"></div>
   </main>
-  <footer class="foot">練習用網站，不會上傳作答。<a href="./old-course/">舊版首頁</a></footer>
+  <footer class="foot">練習用網站。老師設定雲端同步後，作答會傳給老師。<a href="./old-course/">舊版首頁</a></footer>
 </div>
 <script>
 /* 讀不到 pages.json 時使用的備份清單（內容和 pages.json 相同） */
@@ -58,6 +58,8 @@ const FALLBACK={"fixed":[{"title":"數學小站","desc":"每次三題：先看�
  "lessons":[{"no":1,"date":"2026-11-24","title":"聽故事、說回來","desc":"聽一句說一句，聽故事，找出答案在哪一句。","href":"./lesson-2026-11-24/"},
   {"no":2,"date":"2026-11-26","title":"聽清楚、說清楚","desc":"量詞練習，再聽故事一，聽故事二。","href":"./lesson-2026-11-26/"}]};
 const $=id=>document.getElementById(id);
+/* 學生連結 ?s=金鑰：記在這台 iPad，所有頁面共用 */
+try{const k=new URLSearchParams(location.search).get('s');if(k){localStorage.setItem('daji-skey',k);history.replaceState(null,'',location.pathname)}}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=h=>/^\.\/[a-z0-9][a-z0-9\-]*\/$/.test(String(h))?h:null;
 let NAME='大吉';try{NAME=localStorage.getItem('daji-name')||'大吉'}catch(e){}
