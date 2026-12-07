@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>第 3 堂｜聽到就按、找到再說</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/bpmf-iansui@5.3.1/index.css" rel="stylesheet">
+<style>
+/* 大吉學習站 第 2 堂：量詞、故事一（新題目）、故事二。語音輸入作答，網頁把關進度 */
+:root{color-scheme:light;--bg:#fbfaf7;--ink:#1f2430;--muted:#5b6170;--left:#e3eef7;--line:#d5dbe3;--accent:#e8772e;--accent-d:#c45f1d;--ok:#2f7d5b;--help:#3a6fb0;--warn:#fff4e5;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:22px/1.5 "Bpmf Iansui","Noto Sans TC","PingFang TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{touch-action:manipulation;-webkit-touch-callout:none;font:inherit;color:inherit;border:0;cursor:pointer;border-radius:16px;min-height:56px;padding:10px 22px}
+button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
+.app{display:grid;grid-template-rows:64px 1fr 96px;height:100vh;height:100dvh}
+.top{display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--line);background:#fff}
+.tag{font-size:16px;background:var(--warn);color:#8a4b10;padding:4px 12px;border-radius:999px}
+.title{font-size:22px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:4px;flex-wrap:wrap;max-width:380px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}.dots i.pd{background:#9fb8cf}
+.tbtn{font-family:"Noto Sans TC","PingFang TC",sans-serif;min-height:44px;font-size:17px;background:#eef1f5;color:var(--muted);padding:6px 16px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}
+.left{background:var(--left);padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;overflow:auto;text-align:center}
+.right{padding:24px 28px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.q{font-size:29px;line-height:1.4;-webkit-text-stroke:.3px var(--ink)}
+.sub{color:var(--muted);font-size:20px}
+.say{background:#fff;border:2px dashed var(--line);border-radius:16px;padding:12px 18px;font-size:23px}
+.bottom{display:flex;gap:12px;align-items:center;padding:0 20px;border-top:1px solid var(--line);background:#fff}
+.big{font-size:22px;min-height:68px;padding:0 22px}
+.done{background:var(--accent);color:#fff;font-size:24px;padding:0 30px}
+.done.off{background:#e9d3c3;color:#fff}
+.helpb{background:#e7effa;color:var(--help)}
+.again,.back{background:#eef1f5}
+.spacer{flex:1}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{background:#fff;border:2px solid var(--line);font-size:23px;min-height:64px}
+.opt.sel{border-color:var(--accent);background:#fff3ea}
+.word{font-size:64px;background:#fff;border-radius:22px;padding:18px 40px}
+.scene{font-size:24px;background:#fff;border-radius:16px;padding:12px 20px;max-width:460px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:12px;width:100%;max-width:440px;text-align:left}
+.list li{background:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;font-size:24px}
+.list li b{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);flex:none;display:grid;place-items:center;font-size:20px;font-weight:400}
+/* 故事播放器 */
+.player{width:100%;max-width:470px;display:grid;gap:10px}
+.pctl{display:flex;gap:10px}
+.pctl button{background:#fff;font-size:22px;min-height:62px;flex:1}
+.pctl button.on{background:var(--ink);color:#fff}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.chip{background:#fff;border:2px solid var(--line);font-size:21px;min-height:58px;padding:6px}
+.chip.play{border-color:var(--accent);background:#fff3ea}
+.chip.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.hint{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}
+.stext{background:#fff;border-radius:14px;padding:10px 14px;text-align:left;font-size:19px;line-height:1.6}
+.stext span.play{background:#ffe2cc}
+/* 語音輸入 */
+.mic{background:var(--help);color:#fff;font-size:24px;min-height:74px;display:flex;align-items:center;gap:12px;align-self:flex-start;padding:0 30px}
+.mic.on{background:#d64545}
+.mic svg{width:28px;height:28px}
+.heard{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 18px;font-size:26px;min-height:64px}
+.heard.ok{border-color:var(--ok)}.heard.no{border-color:var(--accent)}
+.heard small{display:block;font-size:17px;color:var(--muted)}
+.kbd{display:flex;gap:10px}.kbd input{flex:1;font:inherit;font-size:22px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;-webkit-user-select:text;user-select:text}
+.msg{font-size:21px;border-radius:14px;padding:10px 16px;background:#fff3ea;color:#8a4b10}
+.msg.good{background:#e6f4ec;color:var(--ok)}
+#syncDot{width:12px;height:12px;border-radius:50%;background:#c9ced6;flex:none}#syncDot[data-s=off]{display:none}#syncDot[data-s=ok]{background:#2f7d5b}#syncDot[data-s=bad]{background:#b3261e}
+.pause{position:fixed;inset:0;background:rgba(31,36,48,.88);color:#fff;display:none;place-items:center;z-index:35;font-size:44px;text-align:center}
+.banner{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:var(--help);color:#fff;padding:12px 26px;border-radius:999px;font-size:21px;display:none;z-index:20;max-width:90vw;text-align:center}
+/* 教師面板 */
+.panel{font-family:"Noto Sans TC","PingFang TC",sans-serif;position:fixed;inset:0 0 0 auto;width:min(480px,94vw);background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .2s;z-index:30;display:flex;flex-direction:column;font-size:17px}
+.panel.open{transform:none}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.pb{padding:12px 16px;overflow:auto;display:grid;gap:14px;align-content:start;-webkit-user-select:text;user-select:text}
+.pb h4{margin:0 0 6px;font-size:16px;color:var(--muted)}
+.pb button{min-height:44px;font-size:16px;background:#eef1f5;padding:6px 12px;border-radius:12px}
+.pb .pri{background:var(--accent);color:#fff}
+.pb select,.pb input[type=text],.pb textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.pb textarea{min-height:70px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg button.on{background:var(--ink);color:#fff}
+.ans{background:#f3f6f9;border-radius:10px;padding:8px 10px;font-size:16px;line-height:1.55}
+.log{font-size:14px;color:var(--muted);max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;place-items:center;z-index:40}
+.modal .box{font-family:"Noto Sans TC","PingFang TC",sans-serif;background:#fff;border-radius:18px;padding:22px;max-width:420px;font-size:19px;display:grid;gap:14px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.big{font-size:19px;padding:0 14px}}
+.stepbar{display:flex;gap:8px;flex-wrap:wrap}
+.stepbar span{font-size:18px;padding:4px 14px;border-radius:999px;background:#eef1f5;color:var(--muted)}
+.stepbar span.on{background:var(--accent);color:#fff}.stepbar span.ok{background:#e6f4ec;color:var(--ok)}
+.hit{background:var(--ok);color:#fff;font-size:30px;min-height:96px;width:100%;max-width:440px;border-radius:22px}
+.hit[disabled]{background:#c9d8cf;color:#fff}
+.startb{background:#fff;font-size:24px;min-height:70px;width:100%;max-width:440px}
+.nowplay{font-size:24px;background:#fff;border-radius:16px;padding:10px 20px;min-width:220px}
+.score{font-size:17px;background:#e6f4ec;color:var(--ok);padding:4px 12px;border-radius:999px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="tag">練習用</span>
+    <div class="title" id="title"></div><span class="score" id="score">一次就對：0</span>
+    <div class="dots" id="dots"></div>
+    <i id="syncDot" data-s="off"></i><button class="tbtn" id="tbtn">老師</button>
+  </header>
+  <main class="main">
+    <section class="left" id="left"></section>
+    <section class="right" id="right"></section>
+  </main>
+  <footer class="bottom">
+    <button class="big back" id="bBack">上一題</button>
+    <button class="big again" id="bAgain">再聽一次題目</button>
+    <button class="big helpb" id="bHelp">我需要幫忙</button>
+    <span class="spacer"></span>
+    <button class="big done" id="bDone">我做好了</button>
+  </footer>
+</div>
+<div class="banner" id="banner"></div>
+<div class="pause" id="pauseOv"><div>請看老師</div></div>
+
+<aside class="panel" id="panel" aria-label="教師面板">
+  <div class="ph"><span>教師面板</span><div class="row"><button class="tbtn" id="pLock">上鎖並關閉</button><button class="tbtn" id="pClose">關閉</button></div></div>
+  <div class="pb">
+    <div><h4>跳到</h4><select id="pJump"></select></div>
+    <div id="pCtx"></div>
+    <div><h4>這個任務的提示程度</h4><div class="row seg" id="pLevel"></div></div>
+    <div><h4>故事文字（給老師核對；學生也看得到）</h4><button id="pText"></button></div>
+    <div><h4>備註（只存在匯出檔，重新整理會消失）</h4><textarea id="pNote"></textarea></div>
+    <div><h4>本堂紀錄</h4><div class="log" id="pLog"></div></div>
+    <div><h4>角色名稱</h4><div class="row"><input type="text" id="pName" style="flex:1"><button id="pNameSave">儲存</button></div></div>
+    <div class="row"><button class="pri" id="pExport">匯出紀錄</button><button id="pClear">清除 iPad 上的紀錄</button></div>
+  </div>
+</aside>
+<div class="modal" id="pin"><div class="box" style="text-align:center"><div id="pinMsg"></div><div id="pinDots" style="font-size:34px;letter-spacing:12px;min-height:44px"></div><div id="pinPad" style="display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center"></div><div class="row" style="justify-content:center"><button id="pinCancel" style="background:#eef1f5;min-height:48px">取消</button></div></div></div>
+<div class="modal" id="modal"><div class="box"><div id="mText"></div><div class="row"><button id="mNo" style="background:#eef1f5;min-height:48px">取消</button><button id="mYes" style="background:#b3261e;color:#fff;min-height:48px">確定清除</button></div></div></div>
+
+<script src="../daji-config.js"></script>
+<script src="../sync.js"></script>
+<script>
+{
+const LESSON='lesson03';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const now=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`};
+const lsGet=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let NAME=lsGet('daji-name','大吉');
+const nm=s=>String(s).split('NAME').join(NAME);
+
+/* ---------- 教材（虛構的練習內容） ---------- */
+const STORY={
+ A:['星期六早上九點，NAME和媽媽一起坐公車去市場。','他們先到水果攤，買了三顆蘋果和一串香蕉。','接著，他們去麵包店，媽媽買了一條吐司。','NAME想買一瓶巧克力牛奶，可是店裡已經賣完了。','NAME有一點失望，媽媽說：「我們下次再來買。」','回家的路上，開始下雨了，他們沒有帶傘。','他們跑到便利商店，買了一把藍色的雨傘。','回到家，NAME覺得很累，但是很開心。'],
+ C:['星期日下午兩點，NAME和爸爸一起去公園。','他們先在公園門口，買了兩支冰淇淋。','NAME的冰淇淋是草莓口味，爸爸的是巧克力口味。','吃完冰淇淋，他們沿著池塘旁邊的步道散步。','走到一半，NAME看到一隻小貓在樹下睡覺。','爸爸說：「不要吵牠，我們小聲走過去。」','後來天氣變熱了，他們到公園旁邊的飲料店，買了一瓶水。','回到家，NAME說：「今天的公園好好玩！」']};
+/* 每題：q 題目、ans 答案、keys 關鍵詞（每組要有一個）、opts 選項、src 答案在第幾句、alt 換問法再挑戰 */
+const PRACTICE=[
+ {q:'媽媽在麵包店買了什麼？',ans:'一條吐司',keys:[['吐司','土司']],opts:['一條吐司','一瓶牛奶','三顆蘋果'],src:[3]},
+ {q:'他們買的雨傘是什麼顏色？',ans:'藍色',keys:[['藍']],opts:['藍色','紅色','白色'],src:[7]}];
+const QC=[
+ {q:'他們星期幾去公園？',ans:'星期日',keys:[['星期日','星期天','禮拜天','禮拜日','週日','周日']],opts:['星期日','星期六','星期三'],src:[1],
+  alt:{q:'他們是幾點去公園的？',ans:'下午兩點',keys:[['兩點','2點','二點']],opts:['下午兩點','早上九點','下午四點'],src:[1]}},
+ {q:'NAME和誰一起去公園？',ans:'爸爸',keys:[['爸爸','爸']],opts:['爸爸','媽媽','同學'],src:[1],
+  alt:{q:'誰陪NAME去公園？',ans:'爸爸',keys:[['爸爸','爸']],opts:['爸爸','媽媽','老師'],src:[1]}},
+ {q:'他們在公園門口買了什麼？',ans:'冰淇淋',keys:[['冰淇淋','冰激淋','霜淇淋']],opts:['冰淇淋','一瓶水','麵包'],src:[2],
+  alt:{q:'他們一共買了幾支冰淇淋？',ans:'兩支',keys:[['兩支','2支','二支','兩隻','两支']],opts:['兩支','一支','三支'],src:[2]}},
+ {q:'NAME的冰淇淋是什麼口味？',ans:'草莓口味',keys:[['草莓']],opts:['草莓口味','巧克力口味','香草口味'],src:[3],extra:['巧克力'],hint:'巧克力是爸爸的喔。題目問的是NAME的。',
+  alt:{q:'爸爸的冰淇淋是什麼口味？',ans:'巧克力口味',keys:[['巧克力']],opts:['巧克力口味','草莓口味','香草口味'],src:[3]}},
+ {q:'NAME在樹下看到什麼？',ans:'一隻小貓',keys:[['貓']],opts:['一隻小貓','一隻小狗','一隻小鳥'],src:[5],
+  alt:{q:'小貓在哪裡睡覺？',ans:'樹下',keys:[['樹']],opts:['樹下','池塘旁邊','公園門口'],src:[5]}},
+ {q:'爸爸說，要怎麼走過去？',ans:'小聲走過去',keys:[['小聲','輕輕','安靜']],opts:['小聲走過去','跑過去','大聲走過去'],src:[6],
+  alt:{q:'爸爸為什麼要他們小聲走過去？',ans:'不要吵小貓',keys:[['吵','貓','牠']],opts:['不要吵小貓','公園要關門了','天氣很熱'],src:[6]}},
+ {q:'天氣變熱以後，他們買了什麼？',ans:'一瓶水',keys:[['水']],opts:['一瓶水','冰淇淋','果汁'],src:[7],extra:['冰淇淋'],hint:'冰淇淋是一開始買的喔。題目問的是天氣變熱以後。',
+  alt:{q:'他們在哪裡買水？',ans:'公園旁邊的飲料店',keys:[['飲料']],opts:['公園旁邊的飲料店','便利商店','公園門口'],src:[7]}}];
+const POINTS=['星期日下午','和爸爸','去公園','買兩支冰淇淋','草莓／巧克力口味','沿著步道散步','看到小貓在樹下睡覺','小聲走過去','天氣變熱，買一瓶水','說公園好好玩'];
+
+/* ---------- 步驟 ---------- */
+const S=[];
+S.push({key:'flow',task:'開場',title:'今天要做的事',speak:'今天的新規則：先找到答案在哪一句，再說答案。故事會一句一句播，聽到答案，就按綠色的「就是這句」。'});
+PRACTICE.forEach((q,i)=>S.push({key:'p'+(i+1),task:'練習：聽到就按',title:`練習 ${i+1}／${PRACTICE.length}（故事一）`,kind:'q',story:'A',q}));
+S.push({key:'listenC',task:'故事三：聽',title:'故事三：聽故事',kind:'listen',story:'C',speak:'這是新的故事，故事三。每一句都要聽過。聽完了，按我做好了。'});
+QC.forEach((q,i)=>S.push({key:'c'+(i+1),task:'故事三：找答案',title:`故事三 第 ${i+1}／${QC.length} 題`,kind:'q',story:'C',q}));
+S.push({key:'retry',task:'再挑戰',title:'再挑戰',kind:'retry',story:'C',speak:'這些題目換了問法，再挑戰一次。'});
+S.push({key:'retell',task:'故事三：說回來',title:'把故事三說出來',kind:'retell',story:'C',speak:'把故事三說給沒聽過的人聽。按藍色按鈕開始說，說完了再按一次。'});
+S.push({key:'mood',task:'收尾',title:'今天的心情',kind:'mood',speak:'今天上完課，你覺得怎麼樣？為什麼？'});
+S.push({key:'bye',task:'結束話題',title:'下課了',kind:'bye',speak:'上課時間到了，你要怎麼跟老師說？'});
+S.push({key:'end',task:'收尾',title:'完成了',speak:'今天的課完成了，謝謝你！'});
+const fresh=()=>({tries:[],heard:{},phase:'find',findWrong:0,sayWrong:0});
+const st={};S.forEach(s=>st[s.key]=fresh());st.retry.items=null;st.retry.k=0;
+let cur=0;const levels={},notes={};let showText=false;
+
+/* ---------- 儲存（只存在這台 iPad） ---------- */
+let db=null;const mem=[];
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open('daji-learning',1);r.onupgradeneeded=()=>{const d=r.result;['events','audio'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id',autoIncrement:true})})};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function put(obj){if(!db){mem.push(obj);return}try{db.transaction('events','readwrite').objectStore('events').add(obj)}catch(e){mem.push(obj)}}
+function allEv(){return new Promise(res=>{if(!db)return res(mem.slice());try{const q=db.transaction('events').objectStore('events').getAll();q.onsuccess=()=>res(q.result.concat(mem));q.onerror=()=>res(mem.slice())}catch(e){res(mem.slice())}})}
+function clearAll(){mem.length=0;return new Promise(res=>{if(!db)return res();try{const t=db.transaction(['events','audio'],'readwrite');t.objectStore('events').clear();t.objectStore('audio').clear();t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})}
+function log(type,data){const ev={lesson:LESSON,ts:now(),step:S[cur].key,task:S[cur].task,type,data:data||{}};put(ev);if(window.DajiSync)DajiSync.event(ev);if($('panel').classList.contains('open'))renderLog()}
+
+/* ---------- 注音破音字修正（Bpmf Iansui 的 IVS） ---------- */
+const BP=[[/覺得(?![\u{E0100}-\u{E01EF}])/gu,'覺得\u{E01E3}'],[/睡覺(?![\u{E0100}-\u{E01EF}])/gu,'睡覺\u{E01E1}']];
+function bpFix(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){let t=n.nodeValue,o=t;for(const [a,b] of BP)t=t.replace(a,b);if(t!==o)n.nodeValue=t}}
+
+/* ---------- 語音朗讀 ---------- */
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh/i.test(x.lang))||null}catch(e){}}
+if(window.speechSynthesis){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+const P={idx:-1,paused:false,token:0,list:[],k:0,story:null,last:-1,lastEnd:0,seq:false,gapT:null};
+function sayOne(text,onend){if(!window.speechSynthesis){setTimeout(()=>onend&&onend(),600);return}try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=.85;if(voice)u.voice=voice;u.onend=()=>onend&&onend();u.onerror=()=>onend&&onend();speechSynthesis.speak(u)}catch(e){onend&&onend()}}
+function stopAll(){P.token++;P.idx=-1;P.paused=false;P.seq=false;clearTimeout(P.gapT);try{speechSynthesis.cancel()}catch(e){}markPlay()}
+function speak(t){stopAll();if(t)sayOne(nm(t))}
+/* gap：句子之間停一下，聽到就按的模式用 */
+function playStory(story,list,gap,onDone){stopAll();const tk=P.token;P.story=story;P.list=list;P.k=0;P.seq=!!gap;P.onDone=onDone;P.endWait=false;run(tk,gap)}
+function run(tk,gap){if(tk!==P.token)return;if(P.k>=P.list.length){if(gap&&!P.endWait){P.endWait=true;P.gapT=setTimeout(()=>run(tk,gap),1200);return}P.idx=-1;P.seq=false;markPlay();refresh();if(P.onDone)P.onDone();return}
+ P.idx=P.list[P.k];markPlay();const x=cx();if(x){x.heard[P.idx]=(x.heard[P.idx]||0)+1;x.replayed=true}refresh();
+ sayOne(nm(STORY[P.story][P.idx-1]),()=>{if(tk!==P.token||P.paused)return;P.last=P.idx;P.lastEnd=Date.now();P.idx=-1;markPlay();P.k++;
+  if(gap){P.gapT=setTimeout(()=>run(tk,gap),gap)}else run(tk,gap)})}
+function pause(){if(P.idx<0)return;if(!P.paused){P.paused=true;P.token++;try{speechSynthesis.cancel()}catch(e){}log('暫停',{句:P.idx})}else{P.paused=false;log('繼續',{句:P.idx});run(P.token,0)}markPlay()}
+function markPlay(){document.querySelectorAll('[data-sent]').forEach(b=>b.classList.toggle('play',+b.dataset.sent===P.idx));document.querySelectorAll('.stext span').forEach(s=>s.classList.toggle('play',+s.dataset.i===P.idx));
+ const pb=$('pauseBtn');if(pb){pb.textContent=P.paused?'繼續':'暫停';pb.classList.toggle('on',P.paused)}
+ const np=$('nowPlay');if(np)np.textContent=P.idx>0?`正在播：第 ${P.idx} 句`:(P.seq?'……':'');
+ const hb=$('hitBtn');if(hb)hb.disabled=!P.seq}
+function player(story){const arr=STORY[story];
+ return `<div class="player"><div class="scene">${story==='A'?'故事一':'故事三'}</div><div class="pctl"><button data-all="${story}">聽整個故事</button><button id="pauseBtn">暫停</button></div><div class="chips">${arr.map((_,i)=>`<button class="chip" data-sent="${i+1}" data-story="${story}">第 ${i+1} 句</button>`).join('')}</div>${showText?`<div class="stext">${arr.map((t,i)=>`<span data-i="${i+1}">${i+1}. ${esc(nm(t))}</span>`).join('<br>')}</div>`:''}</div>`}
+
+/* ---------- 語音輸入 ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srObj=null,srOn=false,srLive='',srFail=!SR;
+function micStart(long){if(srOn){try{srObj.stop()}catch(e){}return}if(!SR){srFail=true;render();return}
+ stopAll();srLive='';const r=new SR();srObj=r;r.lang='zh-TW';r.interimResults=true;r.continuous=!!long;r.maxAlternatives=1;
+ r.onresult=e=>{let t='';for(const res of e.results)t+=res[0].transcript;srLive=t;const h=$('heardTxt');if(h)h.textContent=t};
+ r.onerror=e=>{log('語音輸入錯誤',{原因:e.error});if(e.error!=='no-speech'&&e.error!=='aborted'){srFail=true;note('語音輸入沒有反應，改用鍵盤上的麥克風說。')}else if(e.error==='no-speech'){note('沒有聽到聲音，再按一次，大聲一點說。')}};
+ r.onend=()=>{srOn=false;const t=srLive.trim();if(t)addTry(t,'語音');else render()};
+ try{r.start();srOn=true;log('開始說',{});render()}catch(e){srFail=true;render()}}
+function addTry(t,via){const x=cx();x.tries.push({text:t,via,ts:now()});log('說出答案',{文字:t,方式:via,階段:x.phase});x.msg='';render()}
+const micIcon='<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+function micBlock(label,long){const x=cx();const last=x.tries.length?x.tries[x.tries.length-1]:null;
+ let h=`<button class="mic ${srOn?'on':''}" data-mic="${long?2:1}">${micIcon}${srOn?'說完了':(label||'按這裡，說答案')}</button>`;
+ if(srFail)h+=`<div class="sub">請點下面的格子，按鍵盤上的麥克風說，說完按「送出」。</div><div class="kbd"><input id="kbdIn" type="text" autocomplete="off"><button class="opt" data-kbd="1" style="min-height:52px">送出</button></div>`;
+ h+=`<div class="heard ${x.lastOk===true?'ok':x.lastOk===false?'no':''}"><small>我說的是：</small><span id="heardTxt">${srOn?esc(srLive):last?esc(last.text):''}</span></div>`;
+ return h}
+
+/* ---------- 題目引擎 ---------- */
+const clean=t=>String(t).replace(/[\s，。、！？,.!?「」]/g,'');
+function judge(q,t){t=clean(t);const hit=q.keys.map(g=>g.some(k=>t.includes(k)));return {ok:hit.every(Boolean),extra:(q.extra||[]).some(k=>t.includes(k))}}
+/* 目前這一步的題目與狀態（再挑戰時是其中一題） */
+function cq(){const s=S[cur];if(s.kind==='q')return s.q;if(s.kind==='retry'){const r=st.retry;return r.items&&r.items[r.k]?r.items[r.k].q:null}return null}
+function cx(){const s=S[cur];if(s.kind==='retry'){const r=st.retry;return r.items&&r.items[r.k]?r.items[r.k].x:st.retry}return st[s.key]}
+let score=Number(lsGet('daji-score-'+LESSON,'0'))||0;
+function setScore(){$('score').textContent='一次就對：'+score;bpFix($('score'))}
+function qView(q,x,story){
+ const ph=x.phase;const bar=[['find','① 聽到就按'],['say','② 說出答案'],['done','③ 完成']];
+ const idx={find:0,say:1,opt:1,done:2}[ph];
+ let R=`<div class="stepbar">${bar.map((b,i)=>`<span class="${i===idx?'on':i<idx?'ok':''}">${b[1]}</span>`).join('')}</div>`;
+ R+=`<div class="card" style="background:#fff;border-radius:18px;padding:14px 20px;border:2px solid var(--line)"><div class="q">${esc(nm(q.q))}</div></div>`;
+ if(x.msg)R+=`<div class="msg ${x.msgGood?'good':''}">${esc(nm(x.msg))}</div>`;
+ let L='';
+ if(ph==='find'){
+  L=`<div class="scene">${story==='A'?'故事一':'故事三'}</div><div class="nowplay" id="nowPlay"></div><button class="startb" data-seq="1">從第 1 句開始聽</button><button class="hit" id="hitBtn" data-hit="1" disabled>就是這句！</button>`;
+  R+=`<div class="say">故事會一句一句播。<br>聽到答案，就按綠色的「就是這句！」</div>`}
+ else{const sIdx=x.found;
+  L=`<div class="scene">${story==='A'?'故事一':'故事三'}｜第 ${sIdx} 句</div><button class="startb" data-again="${sIdx}">再聽第 ${sIdx} 句</button>${showText?`<div class="stext">${esc(nm(STORY[story][sIdx-1]))}</div>`:''}`;
+  if(ph==='say')R+=`<div class="sub">${x.needReplay&&!x.replayed?'先在左邊再聽一次這一句。':'答案是什麼？說說看。'}</div>`+micBlock();
+  else if(ph==='opt'){if(!x.shown)x.shown=shuffle(q.opts);R+=`<div class="opts" style="grid-template-columns:minmax(0,1fr)">${x.shown.map(o=>`<button class="opt ${x.choice===o?'sel':''}" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
+  else if(ph==='done')R+=`<div class="msg good">這一題完成了！按「我做好了」。</div>`}
+ return {L,R}}
+function qNeed(x){if(srOn)return '先說完喔。';
+ if(x.phase==='find')return P.seq?'聽到答案，就按綠色的「就是這句！」':'按「從第 1 句開始聽」。';
+ if(x.phase==='say'){if(x.needReplay&&!x.replayed)return '先在左邊再聽一次這一句。';return x.tries.length>(x.base||0)?'':'先按藍色按鈕，說出答案喔。'}
+ if(x.phase==='opt')return x.choice?'':'先選一個喔。';return ''}
+/* 按「就是這句」 */
+function hit(){const q=cq(),x=cx();if(!q||x.phase!=='find'||!P.seq)return;
+ const sIdx=P.idx>0?P.idx:(Date.now()-P.lastEnd<1800?P.last:-1);const story=S[cur].story;stopAll();
+ if(sIdx<1){x.msg='還沒播到喔。從第 1 句再聽一次。';x.msgGood=false;return render()}
+ const ok=q.src.includes(sIdx);log('就是這句',{句:sIdx,正確:ok});
+ if(ok){x.found=sIdx;x.findResult=x.findWrong?'第二次找到':'一次找到';x.phase='say';x.base=x.tries.length;x.msg='找到了！答案就在這一句。';x.msgGood=true;render();return speak('答案是什麼？說說看。')}
+ x.findWrong++;
+ if(x.findWrong>=2){x.found=q.src[0];x.findResult='提示後找到';x.phase='say';x.base=x.tries.length;x.needReplay=true;x.replayed=false;x.msg=`答案在第 ${q.src[0]} 句。先聽這一句，再說答案。`;x.msgGood=false;render();return playStory(story,[q.src[0]])}
+ x.msg='不是這一句。從第 1 句再聽一次，聽到答案再按。';x.msgGood=false;render()}
+/* 按「我做好了」時，題目的判斷 */
+function qNext(q,x){
+ if(x.phase==='say'){const t=x.tries[x.tries.length-1].text;const j=judge(q,t);x.lastOk=j.ok;log('自動判斷',{說的:t,正確:j.ok,多回答:j.extra});
+  if(j.ok){x.sayResult=x.sayWrong?'重聽後說對':'一次說對';return finish(q,x,(j.extra&&q.hint)?'答對了！不過'+q.hint:'答對了！')}
+  x.sayWrong++;x.base=x.tries.length;
+  if(x.sayWrong===1){x.needReplay=true;x.replayed=false;x.msg=(j.extra&&q.hint)?q.hint+'再聽一次這一句，再說一次。':'再聽一次這一句，再說一次。';x.msgGood=false;return render()}
+  x.phase='opt';x.usedOpts=true;x.msg='聽清楚這一句，再選一個。';x.msgGood=false;log('打開選項',{});return render()}
+ if(x.phase==='opt'){const ok=x.choice===q.ans;log('選擇',{選項:x.choice,正確:ok});x.sayResult=ok?'用選項答對':'用選項答錯';
+  return finish(q,x,ok?'對了！':`答案是「${q.ans}」。等一下換個問法再挑戰。`,!ok)}
+ return false}
+function finish(q,x,msg){x.phase='done';x.msg=msg;x.msgGood=true;x.first=x.findResult==='一次找到'&&x.sayResult==='一次說對';
+ if(x.first&&!x.counted&&S[cur].kind!=='retry'){x.counted=true;score++;lsSet('daji-score-'+LESSON,String(score));setScore()}
+ log('完成一題',{找句子:x.findResult,說答案:x.sayResult,一次就對:x.first});render()}
+
+/* ---------- 畫面 ---------- */
+function render(){
+ const s=S[cur],x=st[s.key];$('title').textContent=s.title;
+ $('dots').innerHTML=S.map((_,i)=>`<i class="${i===cur?'on':i<cur?'pd':''}"></i>`).join('');
+ let L='',R='';
+ if(s.key==='flow'){L=`<ul class="list"><li><b>1</b>聽到答案，按「就是這句！」</li><li><b>2</b>說出答案</li><li><b>3</b>沒有一次就對的，換問法再挑戰</li></ul>`;
+  R=`<div class="q">今天的新規則</div><div class="say">先找到答案在哪一句，<br>再說答案。</div><div class="sub">右上角會記錄「一次就對」幾題。慢慢來，一次就做對才算。</div>`}
+ else if(s.kind==='q'){const v=qView(s.q,x,s.story);L=v.L;R=v.R}
+ else if(s.kind==='listen'){L=player(s.story);const left=STORY[s.story].filter((_,i)=>!x.heard[i+1]).length;
+  R=`<div class="q">仔細聽故事三。</div><div class="sub">可以聽整個故事，也可以一句一句聽。</div><div class="say" id="leftCount">${left?`還有 ${left} 句沒聽過。`:'每一句都聽過了！'}</div>`}
+ else if(s.kind==='retry'){const r=st.retry;
+  if(!r.items){r.items=QC.map((q,i)=>({orig:i,x0:st['c'+(i+1)]})).filter(o=>o.x0.phase==='done'&&!o.x0.first).map(o=>({orig:o.orig,q:QC[o.orig].alt,x:fresh()}));r.k=0;log('再挑戰題數',{題數:r.items.length})}
+  if(!r.items.length){L=`<div class="scene">故事三</div>`;R=`<div class="q">故事三每一題都一次就對！</div><div class="msg good">不用再挑戰，按「我做好了」。</div>`}
+  else if(r.k>=r.items.length){L=`<div class="scene">故事三</div>`;R=`<div class="q">再挑戰完成了！</div><div class="msg good">按「我做好了」。</div>`}
+  else{const it=r.items[r.k];const v=qView(it.q,it.x,'C');L=v.L;R=`<div class="sub">再挑戰 ${r.k+1}／${r.items.length}</div>`+v.R}}
+ else if(s.kind==='retell'){L=player('C');R=`<div class="q">把故事三說給沒聽過的人聽。</div><div class="sub">想不起來，可以先聽一句，再接著說。說完了，再按一次藍色按鈕。</div>`+micBlock('按這裡，開始說',true)}
+ else if(s.kind==='mood'){if(!x.shown)x.shown=shuffle(['開心','累','難過','生氣','害怕','緊張']);
+  L=`<div class="scene">今天上完課</div>`;R=`<div class="q">你現在覺得怎麼樣？</div><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${x.shown.map(o=>`<button class="opt ${x.choice===o?'sel':''}" data-opt="${o}">${o}</button>`).join('')}</div><div class="sub">再說說看：「我覺得（　），因為（　）。」</div>`+micBlock('按這裡，說原因')}
+ else if(s.kind==='bye'){L=`<div class="scene">上課時間到了</div>`;R=`<div class="q">要怎麼跟老師說？</div>`+micBlock('按這裡，說說看')}
+ else if(s.key==='end'){L=`<div class="word" style="font-size:48px">一次就對<br>${score} 題</div>`;R=`<div class="q">今天的課完成了！</div><div class="sub">謝謝${esc(NAME)}。</div>`}
+ $('left').innerHTML=L;$('right').innerHTML=R;['left','right','title'].forEach(id=>bpFix($(id)));markPlay();
+ $('bDone').classList.toggle('off',!!need());$('bBack').disabled=cur===0;$('bBack').style.opacity=cur===0?.4:1;
+ if($('panel').classList.contains('open'))renderPanel();saveProg();if(window.DajiSync)DajiSync.soon()}
+function refresh(){const s=S[cur],x=st[s.key];$('bDone').classList.toggle('off',!!need());const lc=$('leftCount');if(lc&&s.kind==='listen'){const left=STORY[s.story].filter((_,i)=>!x.heard[i+1]).length;lc.textContent=left?`還有 ${left} 句沒聽過。`:'每一句都聽過了！'}}
+function need(){const s=S[cur],x=st[s.key];if(srOn)return '先說完喔。';
+ if(s.kind==='q')return x.phase==='done'?'':qNeed(x);
+ if(s.kind==='retry'){const r=st.retry;if(!r.items||r.k>=r.items.length)return '';return r.items[r.k].x.phase==='done'?'':qNeed(r.items[r.k].x)}
+ if(s.kind==='listen')return STORY[s.story].some((_,i)=>!x.heard[i+1])?'每一句都要聽過喔。':'';
+ if(s.kind==='retell'||s.kind==='bye')return x.tries.length?'':'先按藍色按鈕，說說看喔。';
+ if(s.kind==='mood')return x.choice?'':'先選一個心情喔。';
+ return ''}
+function next(){const s=S[cur];const n=need();if(n)return note(n);
+ if(s.kind==='q'){const x=st[s.key];if(x.phase!=='done'){qNext(s.q,x);return}}
+ if(s.kind==='retry'){const r=st.retry;if(r.items&&r.k<r.items.length){const it=r.items[r.k];if(it.x.phase!=='done'){qNext(it.q,it.x);return}r.k++;render();if(r.k<r.items.length)speak(r.items[r.k].q.q);return}}
+ log('我做好了',{});if(s.key==='end')return note('今天的課完成了！');advance()}
+function advance(){stopAll();if(cur<S.length-1){cur++;render();const s=S[cur];const q=cq();speak(q?q.q:s.speak)}}
+
+/* ---------- 學生操作 ---------- */
+function note(m){const b=$('banner');b.textContent=nm(m);bpFix(b);b.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>b.style.display='none',2800)}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('.panel')||t.closest('.modal'))return;const s=S[cur],x=cx();
+ if(t.dataset.mic){micStart(t.dataset.mic==='2');return}
+ if(t.dataset.kbd){const v=($('kbdIn')||{}).value||'';if(v.trim())addTry(v.trim(),'鍵盤');return}
+ if(t.dataset.seq){const st0=s.story;x.msg='';log('從第1句開始聽',{});render();playStory(st0,STORY[st0].map((_,i)=>i+1),900,()=>{const xx=cx();if(xx.phase==='find'){xx.msg='故事播完了，都沒有按。再聽一次，聽到答案就按。';xx.msgGood=false;render()}});markPlay();return}
+ if(t.dataset.hit){hit();return}
+ if(t.dataset.again){log('再聽這一句',{句:+t.dataset.again});playStory(s.story,[+t.dataset.again]);return}
+ if(t.dataset.all){log('聽整個故事',{});playStory(t.dataset.all,STORY[t.dataset.all].map((_,i)=>i+1));return}
+ if(t.dataset.sent){log('聽一句',{句:+t.dataset.sent});playStory(t.dataset.story,[+t.dataset.sent]);return}
+ if(t.id==='pauseBtn'){pause();return}
+ if(t.dataset.opt){x.choice=t.dataset.opt;log('點選',{選:x.choice});render();return}});
+$('bDone').onclick=next;
+$('bBack').onclick=()=>{if(srOn||cur===0)return;stopAll();cur--;log('上一題',{到:S[cur].key});render()};
+$('bAgain').onclick=()=>{log('再聽一次題目',{});const q=cq();speak(q?q.q:S[cur].speak)};
+$('bHelp').onclick=()=>{log('我需要幫忙',{});note('老師知道了，等一下喔。')};
+
+/* ---------- 教師面板與密碼 ---------- */
+let PIN=lsGet('daji-pin',''),pinIn='',pinNew='',pinOk=false;
+function pinShow(){$('pinMsg').textContent=!PIN?(pinNew?'請再輸入一次，確認密碼':'第一次使用：請設定 4 位數的教師密碼'):'請輸入教師密碼';$('pinDots').textContent='●'.repeat(pinIn.length)+'○'.repeat(4-pinIn.length)}
+$('pinPad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" style="min-height:64px;font-size:26px;background:#eef1f5">${k}</button>`:'<span></span>').join('');
+$('pinPad').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='⌫'){pinIn=pinIn.slice(0,-1);return pinShow()}
+ if(pinIn.length<4)pinIn+=k;pinShow();if(pinIn.length<4)return;const v=pinIn;pinIn='';
+ setTimeout(()=>{if(!PIN){if(!pinNew){pinNew=v;return pinShow()}if(v===pinNew){PIN=v;lsSet('daji-pin',PIN);pinOk=true;closePin();openP()}else{pinNew='';$('pinMsg').textContent='兩次不一樣，請重新設定';$('pinDots').textContent='○○○○'}return}
+  if(v===PIN){pinOk=true;closePin();openP()}else{$('pinMsg').textContent='密碼不對，請再試一次';$('pinDots').textContent='○○○○';log('教師密碼錯誤',{})}},150)};
+function closePin(){$('pin').style.display='none';pinIn='';pinNew=''}
+$('pinCancel').onclick=closePin;
+function openP(){$('panel').classList.add('open');renderPanel()}
+$('tbtn').onclick=()=>{if(pinOk)return openP();pinIn='';pinNew='';pinShow();$('pin').style.display='grid'};
+$('pClose').onclick=()=>$('panel').classList.remove('open');
+$('pLock').onclick=()=>{$('panel').classList.remove('open');pinOk=false};
+$('pJump').innerHTML=S.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.title)}</option>`).join('');
+$('pJump').onchange=e=>{stopAll();cur=+e.target.value;log('老師跳到',{步驟:S[cur].key});render()};
+$('pText').onclick=()=>{showText=!showText;log('故事文字',{顯示:showText});render();renderPanel()};
+const LV=['獨立','一次提示','多次提示','一起完成'];const ORAL=['說對','部分對','順話尾','說錯','說不出來'];
+function renderPanel(){const s=S[cur],x=cx(),q=cq();$('pJump').value=cur;
+ $('pLevel').innerHTML=LV.map(l=>`<button data-lv="${l}" class="${levels[s.task]===l?'on':''}">${l}</button>`).join('');
+ $('pText').textContent=showText?'目前顯示（按一下隱藏）':'目前隱藏（按一下顯示）';$('pNote').value=notes[s.task]||'';
+ let c='';const tries=x.tries&&x.tries.length?x.tries.map((t,i)=>`${i+1}. ${esc(t.text)}（${t.via}）`).join('<br>'):'還沒有說';
+ if(q)c=`<h4>標準答案</h4><div class="ans">${esc(q.ans)}｜在第 ${q.src.join('、')} 句</div><h4 style="margin-top:8px">他說的（語音辨識）</h4><div class="ans">${tries}</div><div class="ans" style="margin-top:6px">找句子：${esc(x.findResult||'進行中')}（按錯 ${x.findWrong||0} 次）｜說答案：${esc(x.sayResult||'進行中')}</div><h4 style="margin-top:8px">你的判斷（可不填）</h4><div class="row seg">${ORAL.map(o=>`<button data-mk="${o}" class="${x.mark===o?'on':''}">${o}</button>`).join('')}</div><div class="row" style="margin-top:6px"><button data-pass="1">算他答對，放行</button></div>`;
+ if(s.kind==='retell')c=`<h4>他說的</h4><div class="ans">${tries}</div><h4 style="margin-top:8px">說到的重點</h4><div class="row">${POINTS.map((p,i)=>`<button data-pt="${i}" class="${(x.pts||{})[i]?'on':''}">${esc(p)}</button>`).join('')}</div>`;
+ if(s.kind==='mood'||s.kind==='bye')c=`<h4>他說的</h4><div class="ans">${tries}</div>`;
+ $('pCtx').innerHTML=c;renderLog()}
+$('pCtx').addEventListener('click',e=>{const s=S[cur],x=cx();let b=e.target.closest('[data-mk]');if(b){x.mark=b.dataset.mk;log('老師標記',{結果:x.mark});return renderPanel()}
+ b=e.target.closest('[data-pt]');if(b){x.pts=x.pts||{};x.pts[b.dataset.pt]=!x.pts[b.dataset.pt];log('重述重點',{重點:POINTS[b.dataset.pt],有說到:x.pts[b.dataset.pt]});saveProg();return renderPanel()}
+ if(e.target.closest('[data-pass]'))teacherPass()});
+function teacherPass(){const x=cx(),q=cq();if(!q)return;x.findResult=x.findResult||'老師放行';x.sayResult=(x.sayResult||'')+'（老師判定答對）';x.phase='done';x.msg='老師說可以了！';x.msgGood=true;log('老師判定答對',{});$('panel').classList.remove('open');render()}
+$('pLevel').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;const s=S[cur];levels[s.task]=b.dataset.lv;log('提示程度',{任務:s.task,程度:b.dataset.lv});renderPanel()});
+$('pNote').addEventListener('input',e=>{notes[S[cur].task]=e.target.value});
+async function renderLog(){const ev=(await allEv()).filter(x=>x.lesson===LESSON).slice(-40).reverse();$('pLog').innerHTML=ev.map(x=>`<div>${esc(x.ts.slice(11,19))}｜${esc(x.task)}｜${esc(x.type)}${Object.keys(x.data).length?'：'+esc(JSON.stringify(x.data).replace(/[{}"]/g,'')):''}</div>`).join('')||'還沒有紀錄'}
+$('pName').value=NAME;$('pNameSave').onclick=()=>{NAME=$('pName').value.trim()||'大吉';lsSet('daji-name',NAME);render()};
+function qRow(q,x){return {題目:nm(q.q),標準答案:q.ans,找句子:x.findResult||'未完成',按錯句子次數:x.findWrong||0,他說的:x.tries.map(t=>t.text),說答案:x.sayResult||'未完成',一次就對:!!x.first,選項:x.choice||'',老師標記:x.mark||''}}
+function summary(){return {一次就對:score,練習:PRACTICE.map((q,i)=>qRow(q,st['p'+(i+1)])),故事三:QC.map((q,i)=>qRow(q,st['c'+(i+1)])),再挑戰:(st.retry.items||[]).map(it=>qRow(it.q,it.x)),說回來:{他說的:st.retell.tries.map(t=>t.text),說到的重點:POINTS.filter((_,i)=>(st.retell.pts||{})[i])},今天的心情:{選:st.mood.choice||'',說:st.mood.tries.map(t=>t.text)},結束話題:st.bye.tries.map(t=>t.text)}}
+$('pExport').onclick=async()=>{const ev=(await allEv()).filter(x=>x.lesson===LESSON);
+ const out={課次:'第 3 堂｜聽到就按、找到再說',匯出時間:now(),摘要:summary(),提示程度:levels,備註:notes,紀錄:ev};
+ const d=new Date();const fn=`lesson03_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();log('匯出紀錄',{檔名:fn})};
+$('pClear').onclick=()=>{$('mText').textContent='確定要清除這台 iPad 上的所有作答紀錄，並讓這一堂從頭開始嗎？請先確認已經匯出。';$('modal').style.display='grid'};
+$('mNo').onclick=()=>$('modal').style.display='none';
+$('mYes').onclick=async()=>{await clearAll();try{localStorage.removeItem('daji-prog-'+LESSON);localStorage.removeItem('daji-score-'+LESSON)}catch(e){}S.forEach(s=>st[s.key]=fresh());st.retry.items=null;st.retry.k=0;score=0;setScore();cur=0;$('modal').style.display='none';render()};
+
+/* ---------- 雲端同步 ---------- */
+function stepSum(s){const x=st[s.key];
+ if(s.kind==='q')return {said:x.tries.slice(-4).map(t=>t.text),r:[x.findResult,x.sayResult].filter(Boolean).join('｜')+(x.first?'｜一次就對':''),opt:x.choice||'',src:x.findResult||'',mark:x.mark||''};
+ if(s.kind==='retry'){const it=st.retry.items||[];return {said:[],r:it.length?`${it.filter(i=>i.x.phase==='done').length}／${it.length} 題完成`:'',mark:''}}
+ if(s.kind==='retell'||s.kind==='mood'||s.kind==='bye')return {said:x.tries.slice(-2).map(t=>t.text),r:x.choice||'',mark:x.mark||''};
+ return {done:cur>S.indexOf(s)}}
+function syncState(){const s=S[cur],x=cx(),q=cq();let d={kind:s.kind||'',need:need()};
+ if(q)d=Object.assign(d,{q:nm(q.q),ans:q.ans,src:q.src,phase:x.phase,msg:x.msg||''});
+ if(s.kind==='retry'&&st.retry.items)d.retry=`${Math.min(st.retry.k+1,st.retry.items.length)}／${st.retry.items.length}`;
+ const r=S.map(stepSum);if(s.kind==='retry'&&q)r[cur]={said:x.tries.slice(-4).map(t=>t.text),r:[x.findResult,x.sayResult].filter(Boolean).join('｜'),mark:x.mark||''};
+ return {lesson:LESSON,lessonTitle:document.title,cur,key:s.key,title:s.title+(d.retry?' '+d.retry:''),paused:$('pauseOv').style.display==='grid',detail:d,steps:S.map(t=>({key:t.key,title:t.title})),results:r,score,ts:now()}}
+function remote(c){const a=c.arg||{};log('老師遠端指令',{指令:c.type,參數:a});
+ if(c.type==='jump'&&a.to>=0&&a.to<S.length){stopAll();cur=a.to;render()}
+ else if(c.type==='next'&&cur<S.length-1){stopAll();cur++;render()}
+ else if(c.type==='prev'&&cur>0){stopAll();cur--;render()}
+ else if(c.type==='pass'){teacherPass()}
+ else if(c.type==='pause'){stopAll();$('pauseOv').style.display='grid';DajiSync.soon()}
+ else if(c.type==='resume'){$('pauseOv').style.display='none';DajiSync.soon()}
+ else if(c.type==='mark'){const x=(a.key===S[cur].key)?cx():st[a.key];if(x){x.mark=a.v;DajiSync.soon()}}}
+/* 進度存在這台 iPad（12 小時內接續） */
+function saveProg(){lsSet('daji-prog-'+LESSON,JSON.stringify({cur,st,t:Date.now()}))}
+try{const pg=JSON.parse(lsGet('daji-prog-'+LESSON,'null'));if(pg&&Date.now()-pg.t<12*3600e3&&pg.st){Object.keys(pg.st).forEach(k=>{if(st[k])Object.assign(st[k],pg.st[k])});cur=Math.min(pg.cur||0,S.length-1)}else{score=0;lsSet('daji-score-'+LESSON,'0')}}catch(e){}
+setScore();openDB();render();
+if(window.DajiSync)DajiSync.init({getState:syncState,onCmd:remote});
+}
+</script>
+</body>
+</html>
