@@ -1,6 +1,42 @@
 {
   "schema": "daji-pages-v2",
-  "note": "首頁清單。areas 是練習區（id 固定：story 聽故事、speak 說清楚、numsense 數感、math 生活數學、chat 打字與對話），items 是練習區裡的頁面。href 一定要是 ./資料夾名稱/ 的格式，可以在後面加 #英文名稱。soon:true 表示還在製作。archive 是封存的舊內容。",
+  "note": "首頁清單。areas 是練習區（id 固定：story 聽故事、speak 說清楚、numsense 數感、math 生活數學、chat 打字與對話），items 是練習區裡的頁面。href 一定要是 ./資料夾名稱/ 的格式，可以在後面加 #英文名稱。soon:true 表示還在製作。archive 是封存的舊內容。 daily 是每天固定的練習清單（照順序，前一項完成才開始下一項）。done 寫完成條件：key 是某個練習的「今天完成」記號，或 area＋n 是某個練習區今天至少做幾題。",
+  "daily": [
+    {
+      "title": "量詞 5 題",
+      "desc": "一把雨傘、一雙鞋子……",
+      "href": "./speak/#mw",
+      "done": {
+        "key": "daily-mw"
+      }
+    },
+    {
+      "title": "聽一句說一句 3 句",
+      "desc": "聽完整句，再完整說出來",
+      "href": "./speak/#echo",
+      "done": {
+        "key": "daily-echo"
+      }
+    },
+    {
+      "title": "數感 5 題",
+      "desc": "先排出來或數出來，再回答",
+      "href": "./numsense/",
+      "done": {
+        "area": "numsense",
+        "n": 5
+      }
+    },
+    {
+      "title": "數學小站 3 題",
+      "desc": "先判斷，再算",
+      "href": "./math/",
+      "done": {
+        "area": "math",
+        "n": 3
+      }
+    }
+  ],
   "areas": [
     {
       "id": "story",
@@ -8,9 +44,21 @@
       "desc": "聽到答案就按，找到再說。",
       "icon": "🎧",
       "items": [
-        { "title": "故事三：去公園", "desc": "聽到就按、換問法再挑戰、把故事說出來", "href": "./lesson-2026-12-08/" },
-        { "title": "故事一、故事二", "desc": "量詞、再聽故事一、聽故事二", "href": "./lesson-2026-11-26/" },
-        { "title": "故事一（第一次）", "desc": "聽一句說一句、說回來、找答案", "href": "./lesson-2026-11-24/" }
+        {
+          "title": "故事三：去公園",
+          "desc": "聽到就按、換問法再挑戰、把故事說出來",
+          "href": "./lesson-2026-12-08/"
+        },
+        {
+          "title": "故事一、故事二",
+          "desc": "量詞、再聽故事一、聽故事二",
+          "href": "./lesson-2026-11-26/"
+        },
+        {
+          "title": "故事一（第一次）",
+          "desc": "聽一句說一句、說回來、找答案",
+          "href": "./lesson-2026-11-24/"
+        }
       ]
     },
     {
@@ -19,8 +67,16 @@
       "desc": "量詞、聽一句說一句。",
       "icon": "🗣️",
       "items": [
-        { "title": "量詞", "desc": "一把雨傘、一雙鞋子……每天 5 題", "href": "./speak/#mw" },
-        { "title": "聽一句說一句", "desc": "聽完整句，再完整說出來", "href": "./speak/#echo" }
+        {
+          "title": "量詞",
+          "desc": "一把雨傘、一雙鞋子……每天 5 題",
+          "href": "./speak/#mw"
+        },
+        {
+          "title": "聽一句說一句",
+          "desc": "聽完整句，再完整說出來",
+          "href": "./speak/#echo"
+        }
       ]
     },
     {
@@ -29,7 +85,11 @@
       "desc": "比大小、合十、一組一組數、九九乘法。",
       "icon": "🪙",
       "items": [
-        { "title": "數感小站", "desc": "先排出來或數出來，再回答", "href": "./numsense/" }
+        {
+          "title": "數感小站",
+          "desc": "先排出來或數出來，再回答",
+          "href": "./numsense/"
+        }
       ]
     },
     {
@@ -38,7 +98,11 @@
       "desc": "先判斷要加、要減，還是用乘的。",
       "icon": "🧮",
       "items": [
-        { "title": "數學小站", "desc": "每次三題：先看清楚，再想一想，最後才算", "href": "./math/" }
+        {
+          "title": "數學小站",
+          "desc": "每次三題：先看清楚，再想一想，最後才算",
+          "href": "./math/"
+        }
       ]
     },
     {
@@ -51,7 +115,13 @@
     }
   ],
   "archive": [
-    { "title": "舊版首頁（含舊的打字練習）", "href": "./old-course/" },
-    { "title": "短句二選一與故事閱讀（舊）", "href": "./story-practice/" }
+    {
+      "title": "舊版首頁（含舊的打字練習）",
+      "href": "./old-course/"
+    },
+    {
+      "title": "短句二選一與故事閱讀（舊）",
+      "href": "./story-practice/"
+    }
   ]
 }

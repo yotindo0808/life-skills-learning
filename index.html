@@ -64,6 +64,15 @@ a.card.new{border-color:var(--accent)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:"Noto Sans TC",sans-serif;font-size:15px;color:var(--muted)}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .dayinfo{font-family:"Noto Sans TC",sans-serif;font-size:17px;background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px}
+.dl{display:grid;gap:10px;background:#fff;border:3px solid var(--line);border-radius:22px;padding:14px 16px}
+.dl a,.dl div.it{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;border:2px solid var(--line);border-radius:16px;padding:10px 16px;background:var(--bg)}
+.dl .n{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:"Noto Sans TC",sans-serif;font-size:22px;border:3px solid var(--line);background:#fff}
+.dl .ok .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.dl a.go{border-color:var(--accent);background:#fff3ea}
+.dl .go .n{border-color:var(--accent);color:var(--accent)}
+.dl div.lock{opacity:.45}
+.dl .st{margin-left:auto;font-family:"Noto Sans TC",sans-serif;font-size:16px;color:var(--muted);white-space:nowrap}
+.alldone{font-size:28px;text-align:center;background:#e6f4ec;color:var(--ok);border-radius:16px;padding:14px}
 </style>
 </head>
 <body>
@@ -93,7 +102,7 @@ $('hello').textContent=`${NAME}的學習站`;
 $('today').textContent=`今天：${d0.getMonth()+1} 月 ${d0.getDate()} 日（${WK[d0.getDay()]}）`;
 const COLOR={story:'#3a6fb0',speak:'#e8772e',numsense:'#2f7d5b',math:'#8a5cc2',chat:'#c2477a',daily:'#1f2430'};
 let AREAS=[];
-const FALLBACK={"areas": [{"id": "story", "title": "聽故事", "desc": "聽到答案就按，找到再說。", "icon": "🎧", "items": [{"title": "故事三：去公園", "desc": "聽到就按、換問法再挑戰、把故事說出來", "href": "./lesson-2026-12-08/"}, {"title": "故事一、故事二", "desc": "量詞、再聽故事一、聽故事二", "href": "./lesson-2026-11-26/"}, {"title": "故事一（第一次）", "desc": "聽一句說一句、說回來、找答案", "href": "./lesson-2026-11-24/"}]}, {"id": "speak", "title": "說清楚", "desc": "量詞、聽一句說一句。", "icon": "🗣️", "items": [{"title": "量詞", "desc": "一把雨傘、一雙鞋子……每天 5 題", "href": "./speak/#mw"}, {"title": "聽一句說一句", "desc": "聽完整句，再完整說出來", "href": "./speak/#echo"}]}, {"id": "numsense", "title": "數感", "desc": "比大小、合十、一組一組數、九九乘法。", "icon": "🪙", "items": [{"title": "數感小站", "desc": "先排出來或數出來，再回答", "href": "./numsense/"}]}, {"id": "math", "title": "生活數學", "desc": "先判斷要加、要減，還是用乘的。", "icon": "🧮", "items": [{"title": "數學小站", "desc": "每次三題：先看清楚，再想一想，最後才算", "href": "./math/"}]}, {"id": "chat", "title": "打字與對話", "desc": "在對話視窗裡，練習回訊息。", "icon": "💬", "soon": true, "items": []}], "archive": [{"title": "舊版首頁（含舊的打字練習）", "href": "./old-course/"}, {"title": "短句二選一與故事閱讀（舊）", "href": "./story-practice/"}]};
+const FALLBACK={"daily": [{"title": "量詞 5 題", "desc": "一把雨傘、一雙鞋子……", "href": "./speak/#mw", "done": {"key": "daily-mw"}}, {"title": "聽一句說一句 3 句", "desc": "聽完整句，再完整說出來", "href": "./speak/#echo", "done": {"key": "daily-echo"}}, {"title": "數感 5 題", "desc": "先排出來或數出來，再回答", "href": "./numsense/", "done": {"area": "numsense", "n": 5}}, {"title": "數學小站 3 題", "desc": "先判斷，再算", "href": "./math/", "done": {"area": "math", "n": 3}}], "areas": [{"id": "story", "title": "聽故事", "desc": "聽到答案就按，找到再說。", "icon": "🎧", "items": [{"title": "故事三：去公園", "desc": "聽到就按、換問法再挑戰、把故事說出來", "href": "./lesson-2026-12-08/"}, {"title": "故事一、故事二", "desc": "量詞、再聽故事一、聽故事二", "href": "./lesson-2026-11-26/"}, {"title": "故事一（第一次）", "desc": "聽一句說一句、說回來、找答案", "href": "./lesson-2026-11-24/"}]}, {"id": "speak", "title": "說清楚", "desc": "量詞、聽一句說一句。", "icon": "🗣️", "items": [{"title": "量詞", "desc": "一把雨傘、一雙鞋子……每天 5 題", "href": "./speak/#mw"}, {"title": "聽一句說一句", "desc": "聽完整句，再完整說出來", "href": "./speak/#echo"}]}, {"id": "numsense", "title": "數感", "desc": "比大小、合十、一組一組數、九九乘法。", "icon": "🪙", "items": [{"title": "數感小站", "desc": "先排出來或數出來，再回答", "href": "./numsense/"}]}, {"id": "math", "title": "生活數學", "desc": "先判斷要加、要減，還是用乘的。", "icon": "🧮", "items": [{"title": "數學小站", "desc": "每次三題：先看清楚，再想一想，最後才算", "href": "./math/"}]}, {"id": "chat", "title": "打字與對話", "desc": "在對話視窗裡，練習回訊息。", "icon": "💬", "soon": true, "items": []}], "archive": [{"title": "舊版首頁（含舊的打字練習）", "href": "./old-course/"}, {"title": "短句二選一與故事閱讀（舊）", "href": "./story-practice/"}]};
 function draw(data){
  AREAS=(data.areas||[]).filter(a=>COLOR[a.id]);
  const days=DajiDay.get(),td=days[DajiDay.today()]||{};
@@ -101,11 +110,19 @@ function draw(data){
   return `<div class="area"><div class="hd"><span class="ic" style="border-color:${COLOR[a.id]}">${esc(a.icon||'⭐')}</span><span class="t">${esc(a.title)}<div class="d">${esc(a.desc)}</div>${done?`<span class="done-today">今天做了 ${done.n} 題</span>`:''}</span></div>
   ${a.soon?'<div class="soon">製作中，快好了。</div>':items.map(i=>`<a class="item" href="${safe(i.href)}"><div class="t">${esc(i.title)}</div><div class="d">${esc(i.desc||'')}</div></a>`).join('')}</div>`}).join('');
  $('arch').innerHTML=(data.archive||[]).filter(i=>safe(i.href)).map(i=>`<a href="${safe(i.href)}">${esc(i.title)}</a>`).join('　');
- const daily=(data.daily||[]);$('dailySec').hidden=!daily.length;
+ const daily=(data.daily||[]).filter(i=>safe(i.href));$('dailySec').hidden=!daily.length;
+ const isDone=i=>{const c=i.done||{};if(c.key)return !!td[c.key];if(c.area)return (td[c.area]&&td[c.area].n||0)>=(c.n||1);return false};
+ let open=true,all=true;
+ $('daily').innerHTML='<div class="dl">'+daily.map((i,k)=>{const ok=isDone(i);if(!ok)all=false;let h;
+  if(ok)h=`<a class="ok" href="${safe(i.href)}"><span class="n">✓</span><span><div class="t">${esc(i.title)}</div><div class="d">${esc(i.desc||'')}</div></span><span class="st">完成了</span></a>`;
+  else if(open){h=`<a class="go" href="${safe(i.href)}"><span class="n">${k+1}</span><span><div class="t">${esc(i.title)}</div><div class="d">${esc(i.desc||'')}</div></span><span class="st">現在做這個</span></a>`;open=false}
+  else h=`<div class="it lock"><span class="n">${k+1}</span><span><div class="t">${esc(i.title)}</div><div class="d">${esc(i.desc||'')}</div></span><span class="st">前面做完才開始</span></div>`;
+  return h}).join('')+(all&&daily.length?'<div class="alldone">今天的練習全部完成了！</div>':'')+'</div>';
+ if(all&&daily.length){try{if(localStorage.getItem('daji-alldone')!==DajiDay.today()){localStorage.setItem('daji-alldone',DajiDay.today());DajiDay.mark('daily',{})}}catch(e){}}
  drawCal()}
 function drawCal(){
  const days=DajiDay.get();
- $('legend').innerHTML=AREAS.filter(a=>!a.soon).map(a=>`<span><i style="background:${COLOR[a.id]}"></i>${esc(a.title)}</span>`).join('');
+ $('legend').innerHTML=AREAS.filter(a=>!a.soon).map(a=>`<span><i style="background:${COLOR[a.id]}"></i>${esc(a.title)}</span>`).join('')+`<span><i style="background:${COLOR.daily}"></i>每日練習全部完成</span>`;
  $('wkHead').innerHTML='一二三四五六日'.split('').map(w=>`<span>${w}</span>`).join('');
  const t=new Date();t.setHours(0,0,0,0);const dow=(t.getDay()+6)%7;const start=new Date(t);start.setDate(t.getDate()-dow-28);
  const z=n=>String(n).padStart(2,'0');let h='';

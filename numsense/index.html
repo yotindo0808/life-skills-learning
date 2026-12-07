@@ -102,6 +102,7 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
     <div><h4>目前</h4><div id="pNow"></div></div>
     <div class="row"><button class="pri" id="pSkip">換下一題（不計分）</button><button id="pHome">回到選單元</button></div>
     <div><h4>各單元結果（今天）</h4><table><thead><tr><th>單元</th><th>做了</th><th>一次就對</th><th>目前連續</th></tr></thead><tbody id="pStats"></tbody></table></div>
+    <div><h4>九九乘法：要練哪幾個數</h4><div class="row" id="pTables"></div><div class="ans" id="pMulLv" style="margin-top:6px;font-size:15px"></div></div>
     <div><h4>最近的動作</h4><div class="log" id="pLog"></div></div>
     <div class="row"><button class="pri" id="pExport">匯出紀錄</button><button id="pClear">清除今天的紀錄</button></div>
   </div>
@@ -128,11 +129,18 @@ const NEED=3; /* 連續幾題一次就對，算這個單元會了 */
 const MODS=[
  {id:'cmp',title:'比大小',desc:'用錢排出來，再比哪個多'},
  {id:'ten',title:'合十',desc:'還差幾個才是 10'},
- {id:'skip',title:'一組一組數',desc:'2 個、5 個、10 個一數，再變成乘法'}];
+ {id:'skip',title:'一組一組數',desc:'2 個、5 個、10 個一數，再變成乘法'},
+ {id:'mul',title:'九九乘法',desc:'看算式排出幾組，再說答案'}];
 
 /* ---------- 紀錄 ---------- */
 let D;try{D=JSON.parse(lsGet('daji-ns-'+today(),'null'))}catch(e){D=null}
-if(!D)D={stats:{cmp:{n:0,first:0,streak:0},ten:{n:0,first:0,streak:0},skip:{n:0,first:0,streak:0}},log:[]};
+if(!D)D={stats:{},log:[]};
+MODS.forEach(m=>{D.stats[m.id]=D.stats[m.id]||{n:0,first:0,streak:0}});
+/* 九九乘法：老師選要練哪幾個數；每個數各自的等級（1 看圖排、2 不看圖） */
+let TABLES;try{TABLES=JSON.parse(lsGet('daji-mul-tables','[2,5,10]'))}catch(e){TABLES=[2,5,10]}
+let MLV;try{MLV=JSON.parse(lsGet('daji-mul-lv','{}'))||{}}catch(e){MLV={}}
+let MST;try{MST=JSON.parse(lsGet('daji-mul-st','{}'))||{}}catch(e){MST={}}
+function saveMul(){lsSet('daji-mul-tables',JSON.stringify(TABLES));lsSet('daji-mul-lv',JSON.stringify(MLV));lsSet('daji-mul-st',JSON.stringify(MST))}
 let mod=null,prob=null;
 function save(){lsSet('daji-ns-'+today(),JSON.stringify(D))}
 function log(type,data){const ev={lesson:LESSON,ts:now(),step:mod||'menu',task:mod?MODS.find(m=>m.id===mod).title:'選單元',type,data:data||{}};D.log.push(ev);if(D.log.length>800)D.log=D.log.slice(-800);save();if(window.DajiSync)DajiSync.event(ev);if($('panel').classList.contains('open'))renderPanel()}
@@ -163,10 +171,12 @@ function makeCmp(){const kind=rnd(1,4);let a,b;
  return {type:'cmp',a,b,askMore,ans:askMore?Math.max(a,b):Math.min(a,b),build:{a:[0,0,0],b:[0,0,0]},phase:'build',buildWrong:0,kind}}
 function makeTen(){const n=rnd(1,9);const money=Math.random()<.4;return {type:'ten',n,money,ans:10-n,filled:0,phase:'fill',entry:''}}
 function makeSkip(){const m=pickOne([10,10,5,5,2]);const k=rnd(2,m===10?6:5);return {type:'skip',m,k,ans:m*k,tapped:0,phase:'count',entry:''}}
-function newProb(){prob=mod==='cmp'?makeCmp():mod==='ten'?makeTen():makeSkip();prob.first=true;prob.msg='';log('新題目',desc(prob));render();speak(qText())}
-function desc(p){if(!p)return {};if(p.type==='cmp')return {題目:`${p.a} 和 ${p.b}，哪個比較${p.askMore?'多':'少'}`,答案:p.ans};if(p.type==='ten')return {題目:`${p.n}${p.money?'元':'個'}，還差幾${p.money?'元':'個'}是 10`,答案:p.ans};return {題目:`${p.k} 個 ${p.m}`,答案:p.ans}}
+function makeMul(){const t=TABLES.length?TABLES:[2];const m=pickOne(t);let k=rnd(2,9);const lv=MLV[m]||1;return {type:'mul',m,k,ans:m*k,lv,groups:0,phase:lv===1?'build':'ask',entry:''}}
+function newProb(){prob=mod==='cmp'?makeCmp():mod==='ten'?makeTen():mod==='mul'?makeMul():makeSkip();prob.first=true;prob.msg='';log('新題目',desc(prob));render();speak(qText())}
+function desc(p){if(!p)return {};if(p.type==='mul')return {題目:`${p.m} × ${p.k}（${p.k} 個 ${p.m}）${p.lv===2?'，不看圖':''}`,答案:p.ans};if(p.type==='cmp')return {題目:`${p.a} 和 ${p.b}，哪個比較${p.askMore?'多':'少'}`,答案:p.ans};if(p.type==='ten')return {題目:`${p.n}${p.money?'元':'個'}，還差幾${p.money?'元':'個'}是 10`,答案:p.ans};return {題目:`${p.k} 個 ${p.m}`,答案:p.ans}}
 function qText(){const p=prob;if(!p)return '請選一個單元。';
  if(p.type==='cmp')return p.phase==='build'?`先用錢排出${say(p.a)}元和${say(p.b)}元。`:`哪一個比較${p.askMore?'多':'少'}？`;
+ if(p.type==='mul')return p.phase==='build'?`${p.m}乘以${p.k}，就是${p.k}個${p.m}。排出${p.k}組，每組${p.m}個。`:`${p.m}乘以${p.k}，等於多少？`;
  if(p.type==='ten')return p.phase==='fill'?`有${p.n}${p.money?'元':'個'}，把它補到十。`:`你補了幾${p.money?'元':'個'}？`;
  return p.phase==='count'?`一組有${p.m}元，有${p.k}組。一組一組按，一組一組數。`:`一共是多少元？`}
 
@@ -185,6 +195,12 @@ function render(){
   L=`<div class="sides">${side('a')}${side('b')}</div>`;
   if(p.phase==='build')R=`<div class="q">先用錢排出 <b>${p.a}</b> 元和 <b>${p.b}</b> 元。</div><div class="sub">按「＋」放錢，按「－」拿走。排好了，按「我做好了」。</div>`;
   else R=`<div class="q">哪一個比較<b>${p.askMore?'多':'少'}</b>？</div><div class="sub">先看百元，再看十元，最後看一元。</div><div class="pick">${[p.a,p.b].map(n=>`<button data-pick="${n}" class="${p.choice===n?'sel':''}" ${p.phase==='done'?'disabled':''}>${n}</button>`).join('')}</div>`}
+ else if(p.type==='mul'){
+  const dots=n=>`<div style="display:grid;grid-template-columns:repeat(${Math.min(n,5)},14px);gap:4px">${'<i style="width:14px;height:14px;border-radius:50%;background:var(--help);display:block"></i>'.repeat(n)}</div>`;
+  L=`<div class="eq">${p.m} × ${p.k} ＝ ${p.phase==='done'?p.ans:'？'}</div><div class="sub" style="font-size:22px">${p.k} 個 ${p.m}</div>`;
+  if(p.phase==='build'||p.showPic||p.phase==='done'&&p.lv===1)L+=`<div class="groups">${Array.from({length:p.phase==='build'?p.groups:p.k},()=>`<div class="grp" style="min-width:0">${dots(p.m)}</div>`).join('')}</div>`;
+  if(p.phase==='build')R=`<div class="q">${p.m} × ${p.k}，就是 <b>${p.k} 個 ${p.m}</b>。</div><div class="sub">排出 ${p.k} 組，每組 ${p.m} 個。排好了，按「我做好了」。</div><div class="row" style="display:flex;gap:12px"><button class="opt" data-g="+" style="font-size:24px;min-height:70px;background:#fff;border:3px solid var(--line)">＋ 一組</button><button class="opt" data-g="-" style="font-size:24px;min-height:70px;background:#fff;border:3px solid var(--line)">－ 一組</button></div><div class="sub">現在排了 ${p.groups} 組</div>`;
+  else R=`<div class="q">${p.m} × ${p.k} ＝ ？</div>${p.lv===2&&!p.showPic&&p.phase!=='done'?'<div class="sub">想不出來，可以按「看圖」，但這題就不算一次就對。</div><button class="opt" data-pic="1" style="font-size:20px;min-height:52px;background:#eef1f5;align-self:flex-start">看圖</button>':''}<div class="entry" id="entry">${esc(p.entry)}</div>${pad(p.phase==='done')}`}
  else if(p.type==='ten'){
   L=`<div class="sub" style="font-size:22px">${p.money?`有 ${p.n} 元（一格是 1 元）`:`有 ${p.n} 個`}</div><div class="frame">${Array.from({length:10},(_,i)=>`<button data-cell="${i}" class="${i<p.n?'has':i<p.n+p.filled?'add':''}" aria-label="第${i+1}格"></button>`).join('')}</div><div class="sub">藍色是原本的，橘色是你補的</div>`;
   if(p.phase==='fill')R=`<div class="q">有 ${p.n}${p.money?' 元':' 個'}。<br>把空格補滿，變成 10。</div><div class="sub">一格一格點。補滿了，按「我做好了」。</div>`;
@@ -203,6 +219,7 @@ function need(){const p=prob;if(!mod)return '先選一個單元。';if(!p)return
  if(p.phase==='done')return '';
  if(p.type==='cmp'){if(p.phase==='build'){const t=p.build.a.concat(p.build.b).reduce((x,y)=>x+y,0);return t?'':'先用錢排出來喔。'}return p.choice!=null?'':'先點一個數字。'}
  if(p.type==='ten'){if(p.phase==='fill')return p.n+p.filled===10?'':'先把空格補滿。';return p.entry?'':'先按數字。'}
+ if(p.type==='mul'){if(p.phase==='build')return p.groups?'':'先按「＋ 一組」排出來。';return p.entry?'':'先按數字。'}
  if(p.phase==='count')return p.tapped===p.k?'':'先一組一組按完。';return p.entry?'':'先按數字。'}
 
 /* 一題的結果 */
@@ -229,6 +246,14 @@ function next(){const p=prob;const n=need();if(n)return note(n);
   const so=p.askMore?`${big} 比較多`:`${sm} 比較少`;
   log('比大小',{選:p.choice,正確:ok});
   return result(ok,ok?`對！${why}，所以 ${so}。`:`答案是 ${p.ans}。${why}，所以 ${so}。下一題換新的數字。`)}
+ if(p.type==='mul'){
+  if(p.phase==='build'){if(p.groups!==p.k){p.first=false;p.msg=`${p.m} × ${p.k} 是 ${p.k} 個 ${p.m}，要排 ${p.k} 組。你排了 ${p.groups} 組，再調整一下。`;p.msgGood=false;log('排組數',{排了:p.groups,應該:p.k});return render()}
+   p.phase='ask';p.msg='';render();return speak(qText())}
+  const v=+p.entry;const ok=v===p.ans;log('九九',{答:v,正確:ok,等級:p.lv});
+  const st=MST[p.m]=MST[p.m]||0;const first=ok&&p.first&&!p.showPic;
+  if(first){MST[p.m]=st+1;if(p.lv===1&&MST[p.m]>=3){MLV[p.m]=2;MST[p.m]=0}}else{MST[p.m]=0;if(p.lv===2&&!ok)MLV[p.m]=1}
+  saveMul();if(p.showPic)p.first=false;
+  return result(ok,ok?`對！${p.k} 個 ${p.m} 是 ${p.ans}。${first&&p.lv===1&&MLV[p.m]===2?`以後 ${p.m} 的乘法先不看圖。`:''}`:`答案是 ${p.ans}。${p.k} 個 ${p.m}：${Array.from({length:p.k},(_,i)=>(i+1)*p.m).join('、')}。${p.lv===2?`${p.m} 的乘法先回到看圖排。`:''}下一題換新的數字。`)}
  if(p.type==='ten'){if(p.phase==='fill'){p.phase='ask';render();return speak(qText())}
   const v=+p.entry;const ok=v===p.ans;log('合十',{答:v,正確:ok});
   return result(ok,ok?`對！${p.n} 和 ${p.ans} 合起來是 10。`:`你補了 ${p.ans} 格，所以是 ${p.ans}。${p.n} 和 ${p.ans} 合起來是 10。下一題換新的數字。`)}
@@ -243,6 +268,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.dataset.pick&&p&&p.phase==='pick'){p.choice=+t.dataset.pick;return render()}
  if(t.dataset.cell!==undefined&&p&&p.phase==='fill'){const i=+t.dataset.cell;if(i===p.n+p.filled&&p.n+p.filled<10)p.filled++;else if(i===p.n+p.filled-1)p.filled--;else if(i>=p.n)note('一格一格點，從最前面的空格開始。');return render()}
  if(t.dataset.grp!==undefined&&p&&p.phase==='count'){const i=+t.dataset.grp;if(i!==p.tapped){note('從左邊開始，一組一組按。');return}p.tapped++;speak(String(p.tapped*p.m));return render()}
+ if(t.dataset.g&&p&&p.phase==='build'){p.groups=Math.max(0,Math.min(9,p.groups+(t.dataset.g==='+'?1:-1)));return render()}
+ if(t.dataset.pic&&p&&p.type==='mul'){p.showPic=true;p.first=false;log('看圖',{});return render()}
  if(t.dataset.k&&p&&(p.phase==='ask')){const k=t.dataset.k;if(k==='⌫')p.entry=p.entry.slice(0,-1);else if(k==='清除')p.entry='';else if(p.entry.length<3)p.entry+=k;const el=$('entry');if(el)el.textContent=p.entry;$('bDone').classList.toggle('off',!!need());return}});
 $('bDone').onclick=next;
 $('bHome').onclick=()=>{mod=null;prob=null;log('回到選單元',{});render();speak('今天要練哪一個？')};
@@ -263,16 +290,19 @@ function openP(){$('panel').classList.add('open');renderPanel()}
 $('tbtn').onclick=()=>{if(pinOk)return openP();pinIn='';pinNew='';pinShow();$('pin').style.display='grid'};
 $('pClose').onclick=()=>$('panel').classList.remove('open');
 $('pLock').onclick=()=>{$('panel').classList.remove('open');pinOk=false};
+$('pTables').onclick=e=>{const b=e.target.closest('[data-tb]');if(!b)return;const n=+b.dataset.tb;TABLES=TABLES.includes(n)?TABLES.filter(x=>x!==n):TABLES.concat([n]).sort((a,b)=>a-b);if(!TABLES.length)TABLES=[n];saveMul();log('老師設定九九',{要練:TABLES.join('、')});renderPanel()};
 $('pSkip').onclick=()=>{if(!mod)return;log('老師換題',{});newProb()};
 $('pHome').onclick=()=>$('bHome').click();
-function renderPanel(){$('pNow').textContent=mod?`${MODS.find(m=>m.id===mod).title}｜${desc(prob).題目||''}｜答案 ${prob?prob.ans:''}`:'選單元畫面';
+function renderPanel(){
+ $('pTables').innerHTML=[2,3,4,5,6,7,8,9,10].map(n=>`<button data-tb="${n}" style="${TABLES.includes(n)?'background:#1f2430;color:#fff':''}">${n}</button>`).join('');
+ $('pMulLv').textContent=TABLES.map(n=>`${n}：${(MLV[n]||1)===1?'看圖排':'不看圖'}（連續 ${MST[n]||0}）`).join('　');$('pNow').textContent=mod?`${MODS.find(m=>m.id===mod).title}｜${desc(prob).題目||''}｜答案 ${prob?prob.ans:''}`:'選單元畫面';
  $('pStats').innerHTML=MODS.map(m=>{const s=D.stats[m.id];return `<tr><td>${m.title}</td><td>${s.n}</td><td>${s.first}</td><td>${s.streak}${s.streak>=NEED?'（過關）':''}</td></tr>`}).join('');
  $('pLog').innerHTML=D.log.slice(-40).reverse().map(x=>`<div>${esc(x.ts.slice(11,19))}｜${esc(x.task)}｜${esc(x.type)}${Object.keys(x.data).length?'：'+esc(JSON.stringify(x.data).replace(/[{}"]/g,'')):''}</div>`).join('')||'還沒有紀錄'}
 $('pExport').onclick=()=>{const out={頁面:'數感小站',日期:today(),匯出時間:now(),各單元:MODS.map(m=>Object.assign({單元:m.title},D.stats[m.id])),紀錄:D.log};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download=`numsense_${today().replace(/-/g,'')}.json`;document.body.appendChild(a);a.click();a.remove()};
 $('pClear').onclick=()=>{$('mText').textContent='確定要清除今天的數感小站紀錄嗎？請先確認已經匯出。';$('modal').style.display='grid'};
 $('mNo').onclick=()=>$('modal').style.display='none';
-$('mYes').onclick=()=>{D={stats:{cmp:{n:0,first:0,streak:0},ten:{n:0,first:0,streak:0},skip:{n:0,first:0,streak:0}},log:[]};save();mod=null;prob=null;$('modal').style.display='none';render()};
+$('mYes').onclick=()=>{D={stats:{},log:[]};MODS.forEach(m=>D.stats[m.id]={n:0,first:0,streak:0});save();mod=null;prob=null;$('modal').style.display='none';render()};
 
 /* ---------- 雲端同步 ---------- */
 const STEPS=[{key:'menu',title:'選單元'}].concat(MODS.map(m=>({key:m.id,title:m.title})));
