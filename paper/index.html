@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紙本練習｜生活數學（混合題）</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/bpmf-iansui@5.3.1/index.css" rel="stylesheet">
+<style>
+/* 紙本生活數學：版面與步驟固定，題型混合（加、減、不用算），同一個情境換問法。A4 列印 */
+@page{size:A4;margin:12mm 15mm}
+*{box-sizing:border-box}
+body{margin:0;background:#e9ecef;color:#1f2430;font-family:"Bpmf Iansui","Noto Sans TC",sans-serif;font-size:16pt}
+.bar{font-family:"Noto Sans TC",sans-serif;font-size:16px;background:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:2;border-bottom:1px solid #d5dbe3}
+.bar button,.bar select{font:inherit;min-height:42px;border-radius:10px;border:1px solid #c9ced6;background:#fff;padding:4px 14px;cursor:pointer}
+.bar .pri{background:#e8772e;color:#fff;border-color:#e8772e}
+.page{width:210mm;height:297mm;padding:12mm 15mm;margin:10px auto;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1f2430;padding-bottom:2mm;margin-bottom:3mm;white-space:nowrap}
+.head h1{font-size:21pt;margin:0;font-weight:400}
+.tag{font-size:11pt;color:#666;margin-left:3mm}
+.card{border:1.5pt solid #1f2430;border-radius:3mm;padding:1.5mm 3mm;margin-bottom:3mm;display:flex;gap:2mm 4mm;align-items:center;flex-wrap:wrap}
+.card .who{font-size:15pt;width:100%}
+.price{display:flex;gap:4mm;flex-wrap:wrap}
+.price span{border:1pt solid #8a93a3;border-radius:2mm;padding:0 2mm;line-height:1.6;white-space:nowrap;font-size:14pt}
+.price b{font-family:"Noto Sans TC",sans-serif;font-size:15pt}
+.steps{font-size:12pt;color:#5b6170;margin-bottom:2mm;white-space:nowrap}
+.q{border-top:1pt dashed #b9c2cd;padding-top:2.5mm;margin-bottom:2mm}
+.qt{display:flex;gap:3mm;align-items:flex-start;line-height:1.5}
+.qt .n{flex:none;width:9mm;height:9mm;border-radius:50%;background:#1f2430;color:#fff;display:grid;place-items:center;font-family:"Noto Sans TC",sans-serif;font-size:13pt}
+.qt .txt{font-size:18pt}
+.gap{height:10mm}
+.row{margin-bottom:2.5mm}
+.row{display:flex;align-items:center;gap:3mm;margin-bottom:3mm;flex-wrap:nowrap;white-space:nowrap}
+.lab{font-size:13pt;width:19mm;flex:none;color:#3b4250}
+.ck{display:inline-flex;align-items:center;gap:1.5mm;margin-right:3mm;font-size:15pt}
+.sq{display:inline-block;width:7mm;height:7mm;border:1.4pt solid #1f2430;border-radius:1.2mm}
+.bx{display:inline-block;height:22mm;border:1.2pt solid #8a93a3;border-radius:1.5mm;flex:none}
+.op{display:inline-grid;place-items:center;width:13mm;height:13mm;border:1.2pt solid #8a93a3;border-radius:50%;flex:none}
+.eq{font-family:"Noto Sans TC",sans-serif;font-size:20pt}
+.foot{position:absolute;bottom:6mm;right:15mm;font-family:"Noto Sans TC",sans-serif;font-size:8pt;color:#999}
+.key table{width:100%;border-collapse:collapse;font-family:"Noto Sans TC",sans-serif;font-size:12pt}
+.key td,.key th{border:1pt solid #c9ced6;padding:2mm 3mm;text-align:left;vertical-align:top}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;page-break-after:always;width:auto;height:273mm;padding:0}.page:last-child{page-break-after:auto}.foot{bottom:0;right:0}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="../" style="font-family:'Noto Sans TC',sans-serif">首頁</a>
+  <span>題型：</span><select id="lv"><option value="1">加、減、不用算</option><option value="2">再加入乘（買好幾個一樣的）</option></select>
+  <button id="newB">換一份題目</button>
+  <label><input type="checkbox" id="keyCk" checked> 附老師答案頁</label>
+  <button class="pri" id="printB">列印</button>
+  <span id="seedT" style="color:#5b6170"></span>
+</div>
+<div id="out"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* 可重現的亂數：同一個編號，出一樣的題目 */
+function rng(seed){let s=seed>>>0||1;return ()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+const P=new URLSearchParams(location.search);
+let seed=+P.get('seed')||Math.floor(Math.random()*90000)+10000;let LV=+P.get('lv')||1;
+const ITEMS=[['飯糰',35],['牛奶',25],['麵包',40],['餅乾',20],['果汁',30],['便當',65],['茶葉蛋',15],['蘋果',45],['布丁',25],['優酪乳',35],['三明治',45],['綠茶',20]];
+const SC=[{who:'大吉帶了 100 元，去便利商店。',money:100,pay:'帶的錢'},{who:'大吉的練習儲值卡裡有 100 元。',money:100,pay:'卡片裡的錢'}];
+function make(){const r=rng(seed);const pick=a=>a[Math.floor(r()*a.length)];
+ const sc=pick(SC);const items=[];const pool=ITEMS.slice();while(items.length<4){const i=Math.floor(r()*pool.length);items.push(pool.splice(i,1)[0])}
+ const [A,B,C,Dd]=items;const M=sc.money;
+ /* 題型：add 一共、sub 剩下、cmp 不用算（比較貴）、enough 不用算（夠不夠）、mul 好幾個一樣的 */
+ const left=(it)=>sc.pay==='帶的錢'?`大吉買了一個${it[0]}，還剩下多少錢？`:`大吉用卡片買了一個${it[0]}，卡片裡還剩下多少錢？`;
+ const Q={
+  add:(x,y)=>({t:`大吉買了一個${x[0]}和一個${y[0]}，一共要付多少錢？`,op:'加',key:'一共',calc:`${x[1]} ＋ ${y[1]} ＝ ${x[1]+y[1]}`,ans:`${x[1]+y[1]} 元`,check:`一共要比 ${Math.max(x[1],y[1])} 元多`}),
+  sub:(x)=>({t:left(x),op:'減',key:'剩下',calc:`${M} － ${x[1]} ＝ ${M-x[1]}`,ans:`${M-x[1]} 元`,check:`剩下的要比 ${M} 元少`}),
+  cmp:(x,y)=>({t:`${x[0]}和${y[0]}，哪一個比較貴？`,op:'不用算',key:'比較貴',calc:'（不用寫）',ans:x[1]>y[1]?x[0]:y[1]>x[1]?y[0]:'一樣貴',check:`比 ${x[1]} 和 ${y[1]} 哪個大`}),
+  enough:(x,have)=>({t:`大吉只剩 ${have} 元，可以買一個${x[0]}嗎？`,op:'不用算',key:'可以買嗎',calc:'（不用寫）',ans:have>=x[1]?'可以':'不可以',check:`比 ${have} 和 ${x[1]} 哪個大`}),
+  mul:(x,k)=>({t:`大吉要買 ${k} 個${x[0]}，一共要付多少錢？`,op:'乘',key:`${k} 個／一共`,calc:`${x[1]} × ${k} ＝ ${x[1]*k}`,ans:`${x[1]*k} 元`,check:`要比 1 個 ${x[1]} 元多`})};
+ /* 同一頁不連續出現同一種算法；第 1、4 題用同樣的東西換問法 */
+ let qs;const pairA=A,pairB=B;
+ const have=(()=>{const lo=Math.min(C[1],Dd[1]);return lo+(r()<.5?-5:10)})();
+ if(LV===1)qs=r()<.5?[Q.add(pairA,pairB),Q.sub(Dd),Q.enough(C,have),Q.sub(pairA)]:[Q.sub(pairA),Q.add(C,Dd),Q.cmp(C,Dd),Q.add(pairA,pairB)];
+ else qs=r()<.5?[Q.add(pairA,pairB),Q.mul(C,r()<.5?2:3),Q.sub(Dd),Q.enough(pairA,have)]:[Q.mul(pairA,2),Q.sub(C),Q.cmp(Dd,pairB),Q.add(pairA,pairB)];
+ return {sc,items,qs}}
+function qBlock(q,i){return `<div class="q"><div class="qt"><span class="n">${i+1}</span><span class="txt">${q.t}</span></div><div class="gap"></div>
+ <div class="row"><span class="lab">② 我用</span>${(LV===1?['加','減','不用算']:['加','減','乘','不用算']).map(o=>`<span class="ck"><span class="sq"></span>${o}</span>`).join('')}<span class="lab" style="margin-left:3mm">關鍵字</span><span class="bx" style="width:42mm"></span></div>
+ <div class="row"><span class="lab">③ 算式</span><span class="bx" style="width:30mm"></span><span class="op"></span><span class="bx" style="width:30mm"></span><span class="eq">＝</span><span class="bx" style="width:34mm"></span></div>
+ <div class="row"><span class="lab">④ 答案</span><span class="bx" style="width:52mm"></span><span class="lab" style="width:auto;margin-left:5mm">⑤ 合理嗎</span><span class="ck"><span class="sq"></span>合理</span><span class="ck"><span class="sq"></span>再檢查</span></div></div>`}
+function render(){const w=make();$('seedT').textContent=`題目編號：${seed}`;
+ const card=`<div class="card"><span class="who">${w.sc.who}</span><span class="price">${w.items.map(it=>`<span>${it[0]} <b>${it[1]}</b> 元</span>`).join('')}</span></div>`;
+ const steps=`<div class="steps">照順序：①圈關鍵字　②選算法　③列式　④答案　⑤檢查</div>`;
+ const pg=(qs,k,tot)=>`<section class="page"><div class="head"><h1>生活數學<span class="tag">${k}／${tot}</span></h1><div>（　）月（　）日</div></div>${card}${k===1?steps:''}${qs.map((q,i)=>qBlock(q,i+(k-1)*2)).join('')}<div class="foot">練習用｜題目編號 ${seed}</div></section>`;
+ let h=pg(w.qs.slice(0,2),1,2)+pg(w.qs.slice(2,4),2,2);
+ if($('keyCk').checked)h+=`<section class="page key"><div class="head"><h1>老師答案頁<span class="tag">題目編號 ${seed}</span></h1><div></div></div>
+  <table><thead><tr><th>題</th><th>題目</th><th>關鍵字</th><th>用什麼</th><th>算式</th><th>答案</th><th>合理嗎</th></tr></thead><tbody>${w.qs.map((q,i)=>`<tr><td>${i+1}</td><td>${q.t}</td><td>${q.key}</td><td>${q.op}</td><td>${q.calc}</td><td>${q.ans}</td><td>${q.check}</td></tr>`).join('')}</tbody></table>
+  <p style="font-family:'Noto Sans TC',sans-serif;font-size:12pt;line-height:1.7">看的重點：② 選的算法和關鍵字對不對。只要 ② 選錯，即使答案碰巧對，也算還不會。第 1 題和第 4 題用了同樣的東西，問法不同，算法就不同，可以看出他有沒有讀題。</p></section>`;
+ $('out').innerHTML=h}
+$('lv').value=String(LV);
+$('lv').onchange=()=>{LV=+$('lv').value;history.replaceState(null,'',`?seed=${seed}&lv=${LV}`);render()};
+$('newB').onclick=()=>{seed=Math.floor(Math.random()*90000)+10000;history.replaceState(null,'',`?seed=${seed}&lv=${LV}`);render()};
+$('keyCk').onchange=render;
+$('printB').onclick=()=>window.print();
+history.replaceState(null,'',`?seed=${seed}&lv=${LV}`);render();
+}
+</script>
+</body>
+</html>
