@@ -1,53 +1,57 @@
 {
-  "schema": "daji-pages-v1",
-  "note": "首頁的頁面清單。新增一堂課：在 lessons 加一筆（no 堂次、date 日期、title 標題、desc 一句說明、href 資料夾）。href 一定要是 ./資料夾名稱/ 的格式。",
-  "fixed": [
+  "schema": "daji-pages-v2",
+  "note": "首頁清單。areas 是練習區（id 固定：story 聽故事、speak 說清楚、numsense 數感、math 生活數學、chat 打字與對話），items 是練習區裡的頁面。href 一定要是 ./資料夾名稱/ 的格式，可以在後面加 #英文名稱。soon:true 表示還在製作。archive 是封存的舊內容。",
+  "areas": [
     {
-      "title": "數學小站",
-      "desc": "每次三題：先看清楚，再想一想，最後才算。",
-      "href": "./math/",
-      "icon": "🧮"
+      "id": "story",
+      "title": "聽故事",
+      "desc": "聽到答案就按，找到再說。",
+      "icon": "🎧",
+      "items": [
+        { "title": "故事三：去公園", "desc": "聽到就按、換問法再挑戰、把故事說出來", "href": "./lesson-2026-12-08/" },
+        { "title": "故事一、故事二", "desc": "量詞、再聽故事一、聽故事二", "href": "./lesson-2026-11-26/" },
+        { "title": "故事一（第一次）", "desc": "聽一句說一句、說回來、找答案", "href": "./lesson-2026-11-24/" }
+      ]
     },
     {
-      "title": "數感小站",
-      "desc": "用錢排排看：比大小、合十、一組一組數。",
-      "href": "./numsense/",
-      "icon": "🪙"
+      "id": "speak",
+      "title": "說清楚",
+      "desc": "量詞、聽一句說一句。",
+      "icon": "🗣️",
+      "items": [
+        { "title": "量詞", "desc": "一把雨傘、一雙鞋子……每天 5 題", "href": "./speak/#mw" },
+        { "title": "聽一句說一句", "desc": "聽完整句，再完整說出來", "href": "./speak/#echo" }
+      ]
     },
     {
-      "title": "聽故事練習",
-      "desc": "短句聽讀與故事閱讀。",
-      "href": "./story-practice/",
-      "icon": "🎧"
+      "id": "numsense",
+      "title": "數感",
+      "desc": "比大小、合十、一組一組數、九九乘法。",
+      "icon": "🪙",
+      "items": [
+        { "title": "數感小站", "desc": "先排出來或數出來，再回答", "href": "./numsense/" }
+      ]
     },
     {
-      "title": "打字練習",
-      "desc": "在舊版首頁的「數位打字與訊息表達」裡。",
-      "href": "./old-course/",
-      "icon": "⌨️"
+      "id": "math",
+      "title": "生活數學",
+      "desc": "先判斷要加、要減，還是用乘的。",
+      "icon": "🧮",
+      "items": [
+        { "title": "數學小站", "desc": "每次三題：先看清楚，再想一想，最後才算", "href": "./math/" }
+      ]
+    },
+    {
+      "id": "chat",
+      "title": "打字與對話",
+      "desc": "在對話視窗裡，練習回訊息。",
+      "icon": "💬",
+      "soon": true,
+      "items": []
     }
   ],
-  "lessons": [
-    {
-      "no": 1,
-      "date": "2026-11-24",
-      "title": "聽故事、說回來",
-      "desc": "聽一句說一句，聽故事，找出答案在哪一句。",
-      "href": "./lesson-2026-11-24/"
-    },
-    {
-      "no": 2,
-      "date": "2026-11-26",
-      "title": "聽清楚、說清楚",
-      "desc": "量詞練習，再聽故事一，聽故事二。",
-      "href": "./lesson-2026-11-26/"
-    },
-    {
-      "no": 3,
-      "date": "2026-12-08",
-      "title": "聽到就按、找到再說",
-      "desc": "先找到答案在哪一句，再說答案；故事三。",
-      "href": "./lesson-2026-12-08/"
-    }
+  "archive": [
+    { "title": "舊版首頁（含舊的打字練習）", "href": "./old-course/" },
+    { "title": "短句二選一與故事閱讀（舊）", "href": "./story-practice/" }
   ]
 }

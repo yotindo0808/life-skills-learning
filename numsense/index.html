@@ -111,6 +111,7 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 
 <script src="../daji-config.js"></script>
 <script src="../sync.js"></script>
+<script src="../daylog.js"></script>
 <script>
 {
 const LESSON='numsense';
@@ -207,7 +208,7 @@ function need(){const p=prob;if(!mod)return '先選一個單元。';if(!p)return
 /* 一題的結果 */
 function result(ok,msg){const p=prob,s=D.stats[mod];s.n++;
  const first=ok&&p.first;if(first){s.first++;s.streak++}else s.streak=0;
- p.phase='done';p.msg=msg;p.msgGood=ok;log('完成一題',Object.assign(desc(p),{一次就對:first,連續:s.streak}));save();
+ p.phase='done';p.msg=msg;p.msgGood=ok;if(window.DajiDay)DajiDay.mark('numsense',{first});log('完成一題',Object.assign(desc(p),{一次就對:first,連續:s.streak}));save();
  if(s.streak===NEED){p.msg=msg+` 連續 ${NEED} 題一次就對，過關了！`;speak('過關了！')}
  render()}
 

@@ -137,6 +137,7 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 
 <script src="../daji-config.js"></script>
 <script src="../sync.js"></script>
+<script src="../daylog.js"></script>
 <script>
 {
 const LESSON='lesson03';
@@ -288,7 +289,7 @@ function qNext(q,x){
  return false}
 function finish(q,x,msg){x.phase='done';x.msg=msg;x.msgGood=true;x.first=x.findResult==='一次找到'&&x.sayResult==='一次說對';
  if(x.first&&!x.counted&&S[cur].kind!=='retry'){x.counted=true;score++;lsSet('daji-score-'+LESSON,String(score));setScore()}
- log('完成一題',{找句子:x.findResult,說答案:x.sayResult,一次就對:x.first});render()}
+ if(window.DajiDay)DajiDay.mark('story',{first:x.first});log('完成一題',{找句子:x.findResult,說答案:x.sayResult,一次就對:x.first});render()}
 
 /* ---------- 畫面 ---------- */
 function render(){

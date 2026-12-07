@@ -8,7 +8,7 @@
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/bpmf-iansui@5.3.1/index.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/iansui@5.3.1/index.css" rel="stylesheet">
 <style>
-/* 大吉學習站｜首頁：列出學生會用到的所有頁面。清單在 pages.json */
+/* 大吉學習站｜首頁：練習區（不用日期分課）＋練習日曆。清單在 pages.json */
 :root{color-scheme:light;--bg:#fbfaf7;--ink:#1f2430;--muted:#5b6170;--left:#e3eef7;--line:#d5dbe3;--accent:#e8772e;--ok:#2f7d5b;--help:#3a6fb0;--warn:#fff4e5}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -40,46 +40,88 @@ a.card.new{border-color:var(--accent)}
 .foot{padding:10px 24px 18px;text-align:center;font-family:"Noto Sans TC",sans-serif;font-size:14px;color:#9aa0aa}
 .foot a{color:#9aa0aa}
 .err{font-family:"Noto Sans TC",sans-serif;font-size:16px;color:#8a4b10;background:var(--warn);border-radius:12px;padding:8px 14px}
+
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.area{background:#fff;border:3px solid var(--line);border-radius:22px;padding:16px 18px;display:grid;gap:12px;align-content:start}
+.area .hd{display:flex;gap:14px;align-items:center}
+.area .hd .t{flex:1}
+.done-today{display:inline-block;margin-top:4px;font-family:"Noto Sans TC",sans-serif;font-size:15px;color:#fff;background:var(--ok);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.area a.item{display:block;text-decoration:none;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:10px 16px;touch-action:manipulation}
+.area a.item:active{transform:scale(.98)}
+.area a.item:focus-visible{outline:4px solid var(--help);outline-offset:2px}
+.area a.item .t{font-size:23px}
+.area .soon{font-size:19px;color:var(--muted);background:var(--bg);border-radius:16px;padding:10px 16px}
+.cal{background:#fff;border:3px solid var(--line);border-radius:22px;padding:16px 18px;display:grid;gap:10px}
+.cal .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-family:"Noto Sans TC",sans-serif}
+.cal .wk span{text-align:center;font-size:15px;color:var(--muted)}
+.cal button{font:inherit;font-family:"Noto Sans TC",sans-serif;border:2px solid var(--line);background:var(--bg);border-radius:12px;min-height:62px;padding:4px;display:grid;gap:2px;align-content:start;justify-items:center;cursor:pointer;color:var(--ink)}
+.cal button.td{border-color:var(--accent)}
+.cal button.sel{background:#fff3ea}
+.cal button[disabled]{opacity:.35;cursor:default}
+.cal .dn{font-size:16px}
+.cal .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.cal .dots i{width:10px;height:10px;border-radius:50%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:"Noto Sans TC",sans-serif;font-size:15px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.dayinfo{font-family:"Noto Sans TC",sans-serif;font-size:17px;background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top"><h1 id="hello">我的學習站</h1><div class="today" id="today"></div><button class="zy" id="zyBtn"></button></header>
   <main class="main">
-    <section><h2>每次都可以做</h2><div class="grid" id="fixed"></div></section>
-    <section><h2>上課的頁面</h2><div class="grid" id="lessons"></div></section>
+    <section id="dailySec" hidden><h2>今天的練習</h2><div id="daily"></div></section>
+    <section><h2>練習區</h2><div class="areas" id="areas"></div></section>
+    <section><h2>我的練習日曆</h2>
+      <div class="cal"><div class="legend" id="legend"></div><div class="wk" id="wkHead"></div><div class="wk" id="days"></div><div class="dayinfo" id="dayinfo">點一天，看那天做了哪些練習。</div></div>
+    </section>
     <div id="err"></div>
   </main>
-  <footer class="foot">練習用網站。老師設定雲端同步後，作答會傳給老師。<a href="./old-course/">舊版首頁</a></footer>
+  <footer class="foot">練習用網站。老師設定雲端同步後，作答會傳給老師。　封存的舊內容：<span id="arch"></span></footer>
 </div>
+<script src="./daylog.js"></script>
 <script>
-/* 讀不到 pages.json 時使用的備份清單（內容和 pages.json 相同） */
-const FALLBACK={"fixed":[{"title":"數學小站","desc":"每次三題：先看清楚，再想一想，最後才算。","href":"./math/","icon":"🧮"}],
- "lessons":[{"no":1,"date":"2026-11-24","title":"聽故事、說回來","desc":"聽一句說一句，聽故事，找出答案在哪一句。","href":"./lesson-2026-11-24/"},
-  {"no":2,"date":"2026-11-26","title":"聽清楚、說清楚","desc":"量詞練習，再聽故事一，聽故事二。","href":"./lesson-2026-11-26/"}]};
+{
 const $=id=>document.getElementById(id);
 /* 學生連結 ?s=金鑰：記在這台 iPad，所有頁面共用 */
 try{const k=new URLSearchParams(location.search).get('s');if(k){localStorage.setItem('daji-skey',k);history.replaceState(null,'',location.pathname)}}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safe=h=>/^\.\/[a-z0-9][a-z0-9\-]*\/$/.test(String(h))?h:null;
+const safe=h=>/^\.\/[a-z0-9][a-z0-9\-]*\/(#[a-z0-9\-]+)?$/.test(String(h))?h:null;
 let NAME='大吉';try{NAME=localStorage.getItem('daji-name')||'大吉'}catch(e){}
-const WK='日一二三四五六';
-const d=new Date(),z=n=>String(n).padStart(2,'0'),TODAY=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+const WK='日一二三四五六';const d0=new Date();
 $('hello').textContent=`${NAME}的學習站`;
-$('today').textContent=`今天：${d.getMonth()+1} 月 ${d.getDate()} 日（${WK[d.getDay()]}）`;
-const md=s=>{const p=String(s).split('-');if(p.length<3)return '';const t=new Date(+p[0],+p[1]-1,+p[2]);return `${+p[1]}/${+p[2]}（${WK[t.getDay()]}）`};
+$('today').textContent=`今天：${d0.getMonth()+1} 月 ${d0.getDate()} 日（${WK[d0.getDay()]}）`;
+const COLOR={story:'#3a6fb0',speak:'#e8772e',numsense:'#2f7d5b',math:'#8a5cc2',chat:'#c2477a',daily:'#1f2430'};
+let AREAS=[];
+const FALLBACK={"areas": [{"id": "story", "title": "聽故事", "desc": "聽到答案就按，找到再說。", "icon": "🎧", "items": [{"title": "故事三：去公園", "desc": "聽到就按、換問法再挑戰、把故事說出來", "href": "./lesson-2026-12-08/"}, {"title": "故事一、故事二", "desc": "量詞、再聽故事一、聽故事二", "href": "./lesson-2026-11-26/"}, {"title": "故事一（第一次）", "desc": "聽一句說一句、說回來、找答案", "href": "./lesson-2026-11-24/"}]}, {"id": "speak", "title": "說清楚", "desc": "量詞、聽一句說一句。", "icon": "🗣️", "items": [{"title": "量詞", "desc": "一把雨傘、一雙鞋子……每天 5 題", "href": "./speak/#mw"}, {"title": "聽一句說一句", "desc": "聽完整句，再完整說出來", "href": "./speak/#echo"}]}, {"id": "numsense", "title": "數感", "desc": "比大小、合十、一組一組數、九九乘法。", "icon": "🪙", "items": [{"title": "數感小站", "desc": "先排出來或數出來，再回答", "href": "./numsense/"}]}, {"id": "math", "title": "生活數學", "desc": "先判斷要加、要減，還是用乘的。", "icon": "🧮", "items": [{"title": "數學小站", "desc": "每次三題：先看清楚，再想一想，最後才算", "href": "./math/"}]}, {"id": "chat", "title": "打字與對話", "desc": "在對話視窗裡，練習回訊息。", "icon": "💬", "soon": true, "items": []}], "archive": [{"title": "舊版首頁（含舊的打字練習）", "href": "./old-course/"}, {"title": "短句二選一與故事閱讀（舊）", "href": "./story-practice/"}]};
 function draw(data){
- const fixed=(data.fixed||[]).filter(x=>safe(x.href));
- const les=(data.lessons||[]).filter(x=>safe(x.href)).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.no-a.no));
- $('fixed').innerHTML=fixed.map(x=>`<a class="card fixed" href="${safe(x.href)}"><span class="ic">${esc(x.icon||'⭐')}</span><span><div class="t">${esc(x.title)}</div><div class="d">${esc(x.desc)}</div></span></a>`).join('');
- const newest=les.length?les[0].date:'';
- $('lessons').innerHTML=les.map(x=>{const isToday=x.date===TODAY,isNew=x.date===newest;
-  return `<a class="card ${isNew?'new':''}" href="${safe(x.href)}"><span class="no"><span><small>第</small><b>${esc(x.no)}</b><small>堂</small></span></span><span><div class="date">${esc(md(x.date))}${isToday?'<span class="badge td">今天</span>':isNew?'<span class="badge">最新</span>':''}</div><div class="t">${esc(x.title)}</div><div class="d">${esc(x.desc)}</div></span></a>`}).join('')||'<div class="d">還沒有課程頁面。</div>'}
+ AREAS=(data.areas||[]).filter(a=>COLOR[a.id]);
+ const days=DajiDay.get(),td=days[DajiDay.today()]||{};
+ $('areas').innerHTML=AREAS.map(a=>{const items=(a.items||[]).filter(i=>safe(i.href));const done=td[a.id];
+  return `<div class="area"><div class="hd"><span class="ic" style="border-color:${COLOR[a.id]}">${esc(a.icon||'⭐')}</span><span class="t">${esc(a.title)}<div class="d">${esc(a.desc)}</div>${done?`<span class="done-today">今天做了 ${done.n} 題</span>`:''}</span></div>
+  ${a.soon?'<div class="soon">製作中，快好了。</div>':items.map(i=>`<a class="item" href="${safe(i.href)}"><div class="t">${esc(i.title)}</div><div class="d">${esc(i.desc||'')}</div></a>`).join('')}</div>`}).join('');
+ $('arch').innerHTML=(data.archive||[]).filter(i=>safe(i.href)).map(i=>`<a href="${safe(i.href)}">${esc(i.title)}</a>`).join('　');
+ const daily=(data.daily||[]);$('dailySec').hidden=!daily.length;
+ drawCal()}
+function drawCal(){
+ const days=DajiDay.get();
+ $('legend').innerHTML=AREAS.filter(a=>!a.soon).map(a=>`<span><i style="background:${COLOR[a.id]}"></i>${esc(a.title)}</span>`).join('');
+ $('wkHead').innerHTML='一二三四五六日'.split('').map(w=>`<span>${w}</span>`).join('');
+ const t=new Date();t.setHours(0,0,0,0);const dow=(t.getDay()+6)%7;const start=new Date(t);start.setDate(t.getDate()-dow-28);
+ const z=n=>String(n).padStart(2,'0');let h='';
+ for(let i=0;i<35;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;const rec=days[k]||{};const fut=d>t;
+  h+=`<button data-day="${k}" class="${+d===+t?'td':''}" ${fut?'disabled':''}><span class="dn">${d.getDate()===1||i===0?(d.getMonth()+1)+'/':''}${d.getDate()}</span><span class="dots">${Object.keys(rec).filter(a=>COLOR[a]).map(a=>`<i style="background:${COLOR[a]}"></i>`).join('')}</span></button>`}
+ $('days').innerHTML=h}
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b||b.disabled)return;document.querySelectorAll('#days button').forEach(x=>x.classList.toggle('sel',x===b));
+ const k=b.dataset.day,rec=DajiDay.get()[k]||{},p=k.split('-');const names=Object.fromEntries(AREAS.map(a=>[a.id,a.title]));names.daily='每日練習';
+ const list=Object.keys(rec).map(a=>`${esc(names[a]||a)}：做了 ${rec[a].n} 題，一次就對 ${rec[a].first} 題`);
+ $('dayinfo').innerHTML=`<b>${+p[1]}/${+p[2]}</b>　`+(list.length?list.join('；'):'這天沒有練習紀錄。')});
 let ZY=true;try{ZY=localStorage.getItem('daji-zhuyin')!=='off'}catch(e){}
 function applyZy(){document.body.classList.toggle('nozy',!ZY);$('zyBtn').innerHTML=ZY?'注音：<b>開</b>':'注音：<b>關</b>'}
 $('zyBtn').onclick=()=>{ZY=!ZY;try{localStorage.setItem('daji-zhuyin',ZY?'on':'off')}catch(e){}applyZy()};applyZy();
 draw(FALLBACK);
 fetch('./pages.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(draw).catch(()=>{if(location.protocol!=='file:')$('err').innerHTML='<div class="err">頁面清單讀取失敗，先顯示備份清單。</div>'});
+}
 </script>
 </body>
 </html>

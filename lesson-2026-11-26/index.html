@@ -129,6 +129,7 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 
 <script src="../daji-config.js"></script>
 <script src="../sync.js"></script>
+<script src="../daylog.js"></script>
 <script>
 {
 const LESSON='lesson02';
@@ -269,9 +270,9 @@ function need(){const s=S[cur],x=st[s.key];if(srOn)return '先說完喔。';
 /* 按「我做好了」 */
 function next(){const s=S[cur],x=st[s.key];const n=need();if(n)return note(n);
  if(s.kind==='mw'&&!x.completed){const t=x.tries.length?x.tries[x.tries.length-1].text:'';
-  if(x.phase==='say'){const ok=clean(t).includes(s.m[2]);x.lastOk=ok;log('量詞判斷',{說的:t,正確:ok});if(ok){x.completed=true;x.result='自己說對';note('說對了！');return advance()}x.phase='opt';x.base=x.tries.length;note('再想想看，選一個。');return render()}
+  if(x.phase==='say'){const ok=clean(t).includes(s.m[2]);x.lastOk=ok;log('量詞判斷',{說的:t,正確:ok});if(ok){x.completed=true;x.result='自己說對';if(window.DajiDay)DajiDay.mark('speak',{first:true});note('說對了！');return advance()}x.phase='opt';x.base=x.tries.length;note('再想想看，選一個。');return render()}
   if(x.phase==='opt'){const ok=x.choice===s.m[2];log('量詞選擇',{選:x.choice,正確:ok});if(!ok){x.choice=null;note(`再聽聽看：${s.m[1]}。`);speak(s.m[1]);return render()}x.phase='say2';x.base=x.tries.length;note(`對！${s.m[1]}。再說一次。`);return render()}
-  if(x.phase==='say2'){x.completed=true;x.result='用選項後說出';log('量詞再說一次',{說的:t,正確:clean(t).includes(s.m[2])});return advance()}}
+  if(x.phase==='say2'){x.completed=true;x.result='用選項後說出';if(window.DajiDay)DajiDay.mark('speak',{first:false});log('量詞再說一次',{說的:t,正確:clean(t).includes(s.m[2])});return advance()}}
  if(s.kind==='q'&&x.phase!=='done'){const q=s.q;
   if(x.phase==='say'){const t=x.tries[x.tries.length-1].text;const j=judge(q,t);x.lastOk=j.ok;x.wrong=x.wrong||0;
    log('自動判斷',{說的:t,正確:j.ok,部分:j.part,多回答:j.extra});
@@ -281,7 +282,7 @@ function next(){const s=S[cur],x=st[s.key];const n=need();if(n)return note(n);
    x.phase='opt';x.usedOpts=true;x.msg='沒關係，選一個看看。';x.msgGood=false;log('打開選項',{});return render()}
   if(x.phase==='opt'){const ok=x.choice===q.ans;log('選擇',{選項:x.choice,正確:ok});x.result=ok?'用選項答對':'用選項答錯';x.phase='src';x.msg=ok?'對了！':`答案是「${q.ans}」。`;x.msgGood=ok;speak('哪一句可以聽到答案？');return render()}
   if(x.phase==='src'){const ok=q.src.includes(x.src);x.srcTries=(x.srcTries||0)+1;log('證據句',{句:x.src,正確:ok,第幾次:x.srcTries});
-   if(ok){x.srcResult=x.srcTries===1?'第一次就對':'第二次對';x.phase='done';x.msg='找到了！';x.msgGood=true;render();return setTimeout(advance,700)}
+   if(ok){x.srcResult=x.srcTries===1?'第一次就對':'第二次對';if(window.DajiDay)DajiDay.mark('story',{first:x.result==='自己說對'&&x.srcTries===1});x.phase='done';x.msg='找到了！';x.msgGood=true;render();return setTimeout(advance,700)}
    if(x.srcTries===1){x.src=null;x.msg='不是這一句喔。再聽聽看，找找看。';x.msgGood=false;return render()}
    x.srcResult='老師提示';x.phase='srcshow';x.src=null;x.msg=`答案在第 ${q.src.join('、')} 句，聽聽看。`;x.msgGood=false;render();return playStory(s.story,q.src.slice())}
   if(x.phase==='srcshow'){x.phase='done';return advance()}}

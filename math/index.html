@@ -208,6 +208,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="modal" id="modal"><div class="box2"><div id="mText"></div><div class="row"><button id="mNo" style="background:#eef1f5;min-height:48px">取消</button><button id="mYes" style="background:#b3261e;color:#fff;min-height:48px">確定</button></div></div></div>
 
 <script src="questions.js?v=3"></script>
+<script src="../daylog.js"></script>
 <script>
 /* ================= 共用小工具 ================= */
 const LESSON='math';
@@ -421,7 +422,7 @@ function optStep(key,ans,hint,label){const x=X();x.wrongs[key]=x.wrongs[key]||0;
  x.wrongs[key]++;if(x.wrongs[key]>=2){x.optRes[key]='老師提示';x.sopt=null;x.pendMsg=`答案是「${ans}」。`;return true}
  x.sopt=null;x.sshown[key]=null;x.msg=hint;x.msgGood=false;render();return false}
 function goPh(){const x=X();x.ph++;x.msg=x.pendMsg||'';x.pendMsg='';x.msgGood=false;x.choice=null;x.entry='';
- if(x.ph>=phasesOf(Q()).length){x.result=x.result||'完成';log('這一題完成',{});return advance()}
+ if(x.ph>=phasesOf(Q()).length){x.result=x.result||'完成';if(window.DajiDay)DajiDay.mark('math',{first:!Object.values(x.wrongs||{}).some(v=>v>0)});log('這一題完成',{});return advance()}
  render();speak(promptOf())}
 function advance(){calcOpen=false;if(cur<S.length-1){cur++;render();speak(promptOf())}}
 
