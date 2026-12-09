@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>雲端同步檢查</title>
+<style>
+/* 在學生的 iPad 上打開：檢查金鑰、後端網址，並實際測試一次連線 */
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#1f2430;font:18px/1.6 "Noto Sans TC","PingFang TC",sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px;display:grid;gap:14px}
+h1{font-size:24px;margin:0}
+.card{background:#fff;border:1px solid #d5dbe3;border-radius:14px;padding:14px 18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.k{color:#5b6170;min-width:7em}
+.ok{color:#2f7d5b;font-weight:700}.bad{color:#b3261e;font-weight:700}
+button{font:inherit;border:0;border-radius:12px;min-height:48px;padding:8px 18px;background:#e8772e;color:#fff;cursor:pointer}
+button.sec{background:#e9edf2;color:#1f2430}
+input{font:inherit;border:1px solid #c9ced6;border-radius:10px;padding:10px;flex:1;min-width:200px}
+pre{white-space:pre-wrap;word-break:break-all;background:#f3f6f9;border-radius:10px;padding:10px;font-size:14px;margin:0}
+ol{margin:6px 0 0;padding-left:1.4em}
+</style>
+</head>
+<body>
+<main>
+  <h1>雲端同步檢查（在他的 iPad 上打開）</h1>
+  <div class="card">
+    <div class="row"><span class="k">後端網址</span><span id="api"></span></div>
+    <div class="row"><span class="k">學生金鑰</span><span id="key"></span></div>
+    <div class="row"><span class="k">瀏覽器</span><span id="ua"></span></div>
+  </div>
+  <div class="card">
+    <div class="row"><button id="test">測試連線</button><span id="res"></span></div>
+    <div id="why" style="margin-top:8px"></div>
+    <pre id="raw" hidden></pre>
+  </div>
+  <div class="card">
+    <div>重新設定學生金鑰（從 Apps Script 執行 showKeys 看到的那一串）</div>
+    <div class="row" style="margin-top:8px"><input id="newKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上學生金鑰"><button class="sec" id="save">儲存</button><button class="sec" id="clear">清除</button></div>
+  </div>
+  <div class="row"><a href="../">回首頁</a></div>
+</main>
+<script src="../daji-config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const API=(window.DAJI_CONFIG||{}).api||'';
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+try{const s=new URLSearchParams(location.search).get('s');if(s){localStorage.setItem('daji-skey',s);history.replaceState(null,'',location.pathname)}}catch(e){}
+function show(){const k=get('daji-skey');
+ $('api').innerHTML=API?'<span class="ok">已設定</span>':'<span class="bad">沒有設定</span>';
+ $('key').innerHTML=k?`<span class="ok">已記住</span>（開頭 ${k.slice(0,4)}…，共 ${k.length} 碼）`:'<span class="bad">這台 iPad 沒有記住金鑰</span>';
+ let priv=false;try{localStorage.setItem('__t','1');localStorage.removeItem('__t')}catch(e){priv=true}
+ $('ua').textContent=(priv?'無痕模式或儲存被關閉（金鑰存不住）　':'')+(/iPad|Macintosh/.test(navigator.userAgent)?'iPad／Safari':navigator.userAgent.slice(0,60))}
+show();
+$('save').onclick=()=>{const v=$('newKey').value.trim();if(!v)return;try{localStorage.setItem('daji-skey',v);localStorage.removeItem('daji-lastcmd')}catch(e){}$('newKey').value='';show()};
+$('clear').onclick=()=>{try{localStorage.removeItem('daji-skey')}catch(e){}show()};
+$('test').onclick=async()=>{const k=get('daji-skey');$('res').textContent='測試中……';$('why').innerHTML='';$('raw').hidden=true;
+ if(!API){$('res').innerHTML='<span class="bad">網站沒有設定後端網址</span>';return}
+ if(!k){$('res').innerHTML='<span class="bad">沒有學生金鑰</span>';$('why').textContent='請在下面貼上學生金鑰並儲存，或用帶 ?s=金鑰 的連結打開首頁。';return}
+ let r,txt;
+ try{r=await fetch(API,{method:'POST',body:JSON.stringify({action:'push',key:k,events:[],state:null,lastCmd:-1})});txt=await r.text()}
+ catch(e){$('res').innerHTML='<span class="bad">連不到後端</span>';
+  $('why').innerHTML=`最常見的原因：<ol><li>Apps Script 部署時，「誰可以存取」沒有選<b>「所有人」</b>（選成「擁有 Google 帳戶的使用者」時，老師自己的裝置因為有登入可以用，學生的 iPad 沒登入就連不到）。</li><li>如果是學校的 Google 帳號（G Suite／Workspace），可能沒有「所有人」這個選項，需要改用個人的 Google 帳號建立。</li><li>iPad 沒有連上網路。</li></ol>`;$('raw').hidden=false;$('raw').textContent=String(e);return}
+ let j=null;try{j=JSON.parse(txt)}catch(e){}
+ if(j&&j.ok){$('res').innerHTML='<span class="ok">連線成功！</span>';$('why').textContent='這台 iPad 可以把作答傳給老師。回到練習頁面，右上角的小圓點會變綠色。';return}
+ if(j&&j.err){$('res').innerHTML=`<span class="bad">${j.err}</span>`;$('why').textContent=/金鑰/.test(j.err)?'金鑰和 Apps Script 裡的不一樣。請在 Apps Script 執行 showKeys，把「學生金鑰」貼到下面重新儲存。':'請把下面的訊息截圖給 Claude。';$('raw').hidden=false;$('raw').textContent=txt.slice(0,600);return}
+ $('res').innerHTML='<span class="bad">後端回應的不是預期的資料</span>';$('why').innerHTML='通常是部署權限的問題（會回傳 Google 登入頁）。請確認「誰可以存取」是「所有人」，並且修改後要<b>重新部署新版本</b>。';$('raw').hidden=false;$('raw').textContent=txt.slice(0,600)};
+}
+</script>
+</body>
+</html>

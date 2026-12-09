@@ -24,7 +24,7 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 .tbtn{font-family:"Noto Sans TC","PingFang TC",sans-serif;min-height:44px;font-size:17px;background:#eef1f5;color:var(--muted);padding:6px 16px}
 #syncDot{width:12px;height:12px;border-radius:50%;background:#c9ced6;flex:none}#syncDot[data-s=off]{display:none}#syncDot[data-s=ok]{background:#2f7d5b}#syncDot[data-s=bad]{background:#b3261e}
 .main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:0}
-.left{background:var(--left);padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;overflow:auto}
+.left{background:var(--left);padding:12px 14px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;overflow:auto}
 .right{padding:22px 26px;display:flex;flex-direction:column;gap:14px;overflow:auto}
 .q{font-size:28px;line-height:1.4}
 .sub{color:var(--muted);font-size:20px}
@@ -48,6 +48,21 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 .c10{width:26px;height:26px;border-radius:50%;background:var(--coin10);border:1.5px solid #9a7d2c;font:10px/23px "Noto Sans TC",sans-serif;text-align:center}
 .c5{width:24px;height:24px;border-radius:50%;background:#d9d2b8;border:1.5px solid #8a8160;font:10px/21px "Noto Sans TC",sans-serif;text-align:center}
 .c1{width:20px;height:20px;border-radius:50%;background:var(--coin1);border:1.5px solid #7d8591;font:9px/17px "Noto Sans TC",sans-serif;text-align:center}
+.pvt{display:grid;gap:6px;flex:1}
+.sides.pv{grid-template-columns:minmax(0,1fr);gap:8px}
+.sides.pv .side{display:flex;gap:10px;align-items:center;padding:8px 10px}
+.sides.pv .num{font-size:34px;min-width:110px;text-align:center}
+.pcol{border-radius:12px;padding:6px 4px;display:grid;gap:4px;justify-items:center;align-content:start;background:#f6f7f9}
+.pcol.bad{outline:4px solid #e8772e}
+.pcol .ph{font-size:18px;color:var(--muted)}
+.pcol .pd{font-family:"Noto Sans TC",sans-serif;font-size:36px;font-weight:700;line-height:1}
+.pcol .pu{font-family:"Noto Sans TC",sans-serif;font-size:14px;color:var(--muted)}
+.c-h .pd{color:#3f7d4b}.c-t .pd{color:#9a7414}.c-o .pd{color:#5d6672}
+.c-h{background:#e9f3ea}.c-t{background:#fbf3dc}.c-o{background:#eef0f3}
+.pcol .stack{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:30px;max-width:160px;align-content:flex-start}
+.pcol .pc{font-family:"Noto Sans TC",sans-serif;font-size:16px}
+.pcol .pm{display:flex;gap:6px}
+.pcol .pm button{min-height:52px;min-width:52px;padding:0;font-size:28px;background:#fff;border:2px solid var(--line)}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pick button{background:#fff;border:3px solid var(--line);font-family:"Noto Sans TC",sans-serif;font-size:40px;font-weight:700;min-height:96px}
 .pick button.sel{border-color:var(--accent);background:#fff3ea}
@@ -188,12 +203,16 @@ function render(){
  if(!mod){L=`<div class="mods">${MODS.map(m=>{const s=D.stats[m.id];return `<button data-mod="${m.id}"><span>${m.title}<br><small>${m.desc}</small></span><small>${s.streak>=NEED?'今天過關了':''}</small></button>`}).join('')}</div>`;
   R=`<div class="q">今天要練哪一個？</div><div class="sub">每一題都要先排出來或數出來，再回答。</div><div class="sub">連續 ${NEED} 題一次就對，這個單元就過關。答錯也沒關係，會換新的數字再來。</div>`}
  else if(p.type==='cmp'){
-  const side=(k)=>{const n=p[k],b=p.build[k];const ok=p.checked?(b[0]*100+b[1]*10+b[2]===n&&b[0]===Math.floor(n/100)&&b[1]===Math.floor(n%100/10)):null;
-   return `<div class="side ${ok===true?'ok':ok===false?'no':''}"><div class="num">${n}</div>${p.showPv?pvBox(n):''}
-   ${[['100 元',0],['10 元',1],['1 元',2]].map(([lab,i])=>`<div class="row3"><span>${lab}</span><span>${b[i]} 個</span><button data-b="${k}${i}-" ${p.phase!=='build'?'disabled':''}>－</button><button data-b="${k}${i}+" ${p.phase!=='build'?'disabled':''}>＋</button></div>`).join('')}
-   <div class="pile">${coins(b[0],b[1],b[2])}</div></div>`};
-  L=`<div class="sides">${side('a')}${side('b')}</div>`;
-  if(p.phase==='build')R=`<div class="q">先用錢排出 <b>${p.a}</b> 元和 <b>${p.b}</b> 元。</div><div class="sub">按「＋」放錢，按「－」拿走。排好了，按「我做好了」。</div>`;
+  const cols=Math.max(p.a,p.b)>=100?[0,1,2]:[1,2];const CN3=['百','十','個'],UNIT=['100 元','10 元','1 元'],CLS=['c-h','c-t','c-o'];
+  const side=(k)=>{const n=p[k],b=p.build[k];const dg=[Math.floor(n/100),Math.floor(n%100/10),n%10];
+   const bad=i=>p.checked&&b[i]!==dg[i];const allok=p.checked&&cols.every(i=>!bad(i))&&b[0]===dg[0];
+   return `<div class="side ${p.checked?(allok?'ok':'no'):''}"><div class="num">${n} 元</div><div class="pvt" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">
+    ${cols.map(i=>`<div class="pcol ${CLS[i]} ${bad(i)?'bad':''}"><div class="ph">${CN3[i]}</div><div class="pd">${n>=Math.pow(10,2-i)||i===2?dg[i]:'0'}</div><div class="pu">${UNIT[i]}</div>
+     <div class="stack">${(i===0?'<span class="bill">100</span>':i===1?'<span class="c10">10</span>':'<span class="c1">1</span>').repeat(b[i])}</div>
+     <div class="pc">${b[i]} 個</div><div class="pm"><button data-b="${k}${i}-" ${p.phase!=='build'?'disabled':''} aria-label="拿走一個${UNIT[i]}">－</button><button data-b="${k}${i}+" ${p.phase!=='build'?'disabled':''} aria-label="放一個${UNIT[i]}">＋</button></div></div>`).join('')}
+   </div></div>`};
+  L=`<div class="sides pv">${side('a')}${side('b')}</div>`;
+  if(p.phase==='build')R=`<div class="q">先用錢排出 <b>${p.a}</b> 元和 <b>${p.b}</b> 元。</div><div class="sub">看每一格上面的數字：「十」下面是幾，10 元就放幾個；「個」下面是幾，1 元就放幾個。排好了，按「我做好了」。</div>`;
   else R=`<div class="q">哪一個比較<b>${p.askMore?'多':'少'}</b>？</div><div class="sub">先看百元，再看十元，最後看一元。</div><div class="pick">${[p.a,p.b].map(n=>`<button data-pick="${n}" class="${p.choice===n?'sel':''}" ${p.phase==='done'?'disabled':''}>${n}</button>`).join('')}</div>`}
  else if(p.type==='mul'){
   const dots=n=>`<div style="display:grid;grid-template-columns:repeat(${Math.min(n,5)},14px);gap:4px">${'<i style="width:14px;height:14px;border-radius:50%;background:var(--help);display:block"></i>'.repeat(n)}</div>`;
@@ -238,8 +257,8 @@ function next(){const p=prob;const n=need();if(n)return note(n);
    log('排錢',{排的:`${sum('a')}、${sum('b')}`,正確:ok});
    if(ok){p.phase='pick';p.checked=false;p.msg='排對了！';p.msgGood=true;render();return speak(qText())}
    p.buildWrong++;p.first=false;p.checked=true;
-   if(p.buildWrong===1){p.msg=`再看一次數字。${p.a} 是幾個百元、幾個十元、幾個一元？`;p.msgGood=false;return render()}
-   p.showPv=true;p.msg='看數字下面的「百、十、個」，照著排。';p.msgGood=false;return render()}
+   const CNm=['百','十','個'],UN=['100 元','10 元','1 元'];const tips=[];['a','b'].forEach(k=>{const n=p[k],d=[Math.floor(n/100),Math.floor(n%100/10),n%10];[0,1,2].forEach(i=>{if(p.build[k][i]!==d[i]&&tips.length<2)tips.push(`${n}：「${CNm[i]}」下面是 ${d[i]}，${UN[i]}要排 ${d[i]} 個`)})});
+   p.msg=(p.buildWrong===1?'橘色框的地方不對。':'看橘色框：')+tips.join('；')+'。';p.msgGood=false;return render()}
   const ok=p.choice===p.ans;const big=Math.max(p.a,p.b),sm=Math.min(p.a,p.b);
   const hb=Math.floor(big/100),hs=Math.floor(sm/100);
   const why=hb!==hs?`${big} 有 ${hb} 張百元，${sm} 有 ${hs} 張百元`:`${hb?'百元一樣多':'兩個都沒有百元'}，${big} 有 ${Math.floor(big%100/10)} 個十元，${sm} 有 ${Math.floor(sm%100/10)} 個十元`;

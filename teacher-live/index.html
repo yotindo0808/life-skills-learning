@@ -98,7 +98,7 @@ async function poll(){if(busy||document.hidden)return;busy=true;
   since=j.since;if(j.events&&j.events.length){events=events.concat(j.events).slice(-200)}
   state=j.state&&typeof j.state==='object'?j.state:null;
   const age=j.updated?Math.round((j.now-j.updated)/1000):null;
-  if(age===null)conn('','他的 iPad 還沒連線');else if(age<20)conn('ok',`已連線（${age} 秒前更新）`);else conn('bad',`他的 iPad 已 ${age>=120?Math.round(age/60)+' 分鐘':age+' 秒'}沒有更新`);
+  if(age===null){conn('','他的 iPad 還沒連線');$('upd').innerHTML='請用他的 iPad 打開 <a href="../sync-test/">../sync-test/</a>（雲端同步檢查），按「測試連線」看原因。'}else if(age<20)conn('ok',`已連線（${age} 秒前更新）`);else conn('bad',`他的 iPad 已 ${age>=120?Math.round(age/60)+' 分鐘':age+' 秒'}沒有更新`);
   draw()}catch(e){conn('bad','連不上後端，網路有問題？')}
  busy=false}
 
