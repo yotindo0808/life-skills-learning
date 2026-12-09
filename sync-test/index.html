@@ -53,7 +53,7 @@ function show(){const k=get('daji-skey');
  $('api').innerHTML=API?'<span class="ok">已設定</span>':'<span class="bad">沒有設定</span>';
  $('key').innerHTML=k?`<span class="ok">已記住</span>（開頭 ${k.slice(0,4)}…，共 ${k.length} 碼）`:'<span class="bad">這台 iPad 沒有記住金鑰</span>';
  let priv=false;try{localStorage.setItem('__t','1');localStorage.removeItem('__t')}catch(e){priv=true}
- $('ua').textContent=(priv?'無痕模式或儲存被關閉（金鑰存不住）　':'')+(/iPad|Macintosh/.test(navigator.userAgent)?'iPad／Safari':navigator.userAgent.slice(0,60))}
+ const ua=navigator.userAgent;$('ua').textContent=(priv?'無痕模式或儲存被關閉（金鑰存不住）　':'')+(/ Line\//i.test(ua)?'LINE 內建瀏覽器':/CriOS/.test(ua)?'Chrome':/iPad|Macintosh|iPhone/.test(ua)?'Safari':ua.slice(0,60))+'（金鑰只對這個瀏覽器有效）'}
 show();
 $('save').onclick=()=>{const v=$('newKey').value.trim();if(!v)return;try{localStorage.setItem('daji-skey',v);localStorage.removeItem('daji-lastcmd')}catch(e){}$('newKey').value='';show()};
 $('clear').onclick=()=>{try{localStorage.removeItem('daji-skey')}catch(e){}show()};
