@@ -230,13 +230,14 @@ function micStart(long){if(srOn){try{srObj.stop()}catch(e){}return}if(!SR){srFai
  stopAll();srLive='';const r=new SR();srObj=r;r.lang='zh-TW';r.interimResults=true;r.continuous=!!long;r.maxAlternatives=1;
  r.onresult=e=>{let t='';for(const res of e.results)t+=res[0].transcript;srLive=t;const h=$('heardTxt');if(h)h.textContent=t};
  r.onerror=e=>{log('語音輸入錯誤',{原因:e.error});if(e.error!=='no-speech'&&e.error!=='aborted'){srFail=true;note('語音輸入沒有反應，改用鍵盤上的麥克風說。')}else if(e.error==='no-speech'){note('沒有聽到聲音，再按一次，大聲一點說。')}};
- r.onend=()=>{srOn=false;const t=srLive.trim();if(t)addTry(t,'語音');else render()};
- try{r.start();srOn=true;log('開始說',{});render()}catch(e){srFail=true;render()}}
+ r.onstart=r.onaudiostart=()=>{r._ok=true};
+ r.onend=()=>{srOn=false;clearTimeout(r._wd);const t=srLive.trim();if(t)addTry(t,'語音');else render()};
+ try{r.start();srOn=true;r._wd=setTimeout(()=>{if(!r._ok&&srObj===r){try{r.abort()}catch(e){}srOn=false;srFail=true;note('語音輸入沒有反應，請點文字框，用鍵盤上的麥克風說。');render()}},4000);log('開始說',{});render()}catch(e){srFail=true;render()}}
 function addTry(t,via){const x=cx();x.tries.push({text:t,via,ts:now()});log('說出答案',{文字:t,方式:via,階段:x.phase});x.msg='';render()}
 const micIcon='<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 function micBlock(label,long){const x=cx();const last=x.tries.length?x.tries[x.tries.length-1]:null;
  let h=`<button class="mic ${srOn?'on':''}" data-mic="${long?2:1}">${micIcon}${srOn?'說完了':(label||'按這裡，說答案')}</button>`;
- if(srFail)h+=`<div class="sub">請點下面的格子，按鍵盤上的麥克風說，說完按「送出」。</div><div class="kbd"><input id="kbdIn" type="text" autocomplete="off"><button class="opt" data-kbd="1" style="min-height:52px">送出</button></div>`;
+ h+=`<div class="sub">${srFail?'請點下面的格子，按鍵盤上的麥克風說，說完按「送出」。':'藍色按鈕沒反應的話：點下面的格子，按鍵盤上的麥克風說，說完按「送出」。'}</div><div class="kbd"><input id="kbdIn" type="text" autocomplete="off"><button class="opt" data-kbd="1" style="min-height:52px">送出</button></div>`;
  h+=`<div class="heard ${x.lastOk===true?'ok':x.lastOk===false?'no':''}"><small>我說的是：</small><span id="heardTxt">${srOn?esc(srLive):last?esc(last.text):''}</span></div>`;
  return h}
 
