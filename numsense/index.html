@@ -157,6 +157,8 @@ let MLV;try{MLV=JSON.parse(lsGet('daji-mul-lv','{}'))||{}}catch(e){MLV={}}
 let MST;try{MST=JSON.parse(lsGet('daji-mul-st','{}'))||{}}catch(e){MST={}}
 function saveMul(){lsSet('daji-mul-tables',JSON.stringify(TABLES));lsSet('daji-mul-lv',JSON.stringify(MLV));lsSet('daji-mul-st',JSON.stringify(MST))}
 let mod=null,prob=null;
+const SESSION={cmp:10};   /* 每次的題數；沒寫的單元不限題數 */
+let sessN=0,finished=false;
 function save(){lsSet('daji-ns-'+today(),JSON.stringify(D))}
 function log(type,data){const ev={lesson:LESSON,ts:now(),step:mod||'menu',task:mod?MODS.find(m=>m.id===mod).title:'選單元',type,data:data||{}};D.log.push(ev);if(D.log.length>800)D.log=D.log.slice(-800);save();if(window.DajiSync)DajiSync.event(ev);if($('panel').classList.contains('open'))renderPanel()}
 
@@ -198,10 +200,11 @@ function qText(){const p=prob;if(!p)return '請選一個單元。';
 /* ---------- 畫面 ---------- */
 function streakView(){if(!mod){$('streak').innerHTML='';return}const s=D.stats[mod].streak;$('streak').innerHTML=`連續一次就對 ${Array.from({length:NEED},(_,i)=>`<i class="${i<s?'on':''}"></i>`).join('')}`}
 function render(){
- streakView();$('title').textContent=mod?'數感小站｜'+MODS.find(m=>m.id===mod).title:'數感小站';
+ streakView();$('title').textContent=mod?'數感小站｜'+MODS.find(m=>m.id===mod).title+(SESSION[mod]?`（第 ${Math.min(sessN+(finished?0:1),SESSION[mod])}／${SESSION[mod]} 題）`:''):'數感小站';
  let L='',R='';const p=prob;
  if(!mod){L=`<div class="mods">${MODS.map(m=>{const s=D.stats[m.id];return `<button data-mod="${m.id}"><span>${m.title}<br><small>${m.desc}</small></span><small>${s.streak>=NEED?'今天過關了':''}</small></button>`}).join('')}</div>`;
   R=`<div class="q">今天要練哪一個？</div><div class="sub">每一題都要先排出來或數出來，再回答。</div><div class="sub">連續 ${NEED} 題一次就對，這個單元就過關。答錯也沒關係，會換新的數字再來。</div>`}
+ else if(finished){const st=D.stats[mod];L=`<div class="mods"><div class="q" style="background:#fff;border-radius:18px;padding:24px;text-align:center">這一回 ${SESSION[mod]} 題完成了！</div></div>`;R=`<div class="q">做得好！</div><div class="sub">今天一次就對 ${st.first} 題，目前連續 ${st.streak} 題。</div><button class="opt" data-again="1" style="font-size:24px;min-height:70px;background:#fff;border:3px solid var(--line)">再做一回</button>`}
  else if(p.type==='cmp'){
   const cols=Math.max(p.a,p.b)>=100?[0,1,2]:[1,2];const CN3=['百','十','個'],UNIT=['100 元','10 元','1 元'],CLS=['c-h','c-t','c-o'];
   const side=(k)=>{const n=p[k],b=p.build[k];const dg=[Math.floor(n/100),Math.floor(n%100/10),n%10];
@@ -234,7 +237,7 @@ function render(){
 function pad(dis){return `<div class="pad">${['1','2','3','4','5','6','7','8','9','⌫','0','清除'].map(k=>`<button data-k="${k}" ${dis?'disabled':''} style="${k.length>1?'font-size:20px':''}">${k}</button>`).join('')}</div>`}
 
 /* 還差什麼 */
-function need(){const p=prob;if(!mod)return '先選一個單元。';if(!p)return '';
+function need(){const p=prob;if(!mod)return '先選一個單元。';if(finished)return '按「再做一回」或「換單元」。';if(!p)return '';
  if(p.phase==='done')return '';
  if(p.type==='cmp'){if(p.phase==='build'){const t=p.build.a.concat(p.build.b).reduce((x,y)=>x+y,0);return t?'':'先用錢排出來喔。'}return p.choice!=null?'':'先點一個數字。'}
  if(p.type==='ten'){if(p.phase==='fill')return p.n+p.filled===10?'':'先把空格補滿。';return p.entry?'':'先按數字。'}
@@ -242,7 +245,7 @@ function need(){const p=prob;if(!mod)return '先選一個單元。';if(!p)return
  if(p.phase==='count')return p.tapped===p.k?'':'先一組一組按完。';return p.entry?'':'先按數字。'}
 
 /* 一題的結果 */
-function result(ok,msg){const p=prob,s=D.stats[mod];s.n++;
+function result(ok,msg){const p=prob,s=D.stats[mod];s.n++;sessN++;
  const first=ok&&p.first;if(first){s.first++;s.streak++}else s.streak=0;
  p.phase='done';p.msg=msg;p.msgGood=ok;if(window.DajiDay)DajiDay.mark('numsense',{first});log('完成一題',Object.assign(desc(p),{一次就對:first,連續:s.streak}));save();
  if(s.streak===NEED){p.msg=msg+` 連續 ${NEED} 題一次就對，過關了！`;speak('過關了！')}
@@ -250,7 +253,7 @@ function result(ok,msg){const p=prob,s=D.stats[mod];s.n++;
 
 function next(){const p=prob;const n=need();if(n)return note(n);
  if(!mod)return;
- if(p.phase==='done')return newProb();
+ if(p.phase==='done'){if(SESSION[mod]&&sessN>=SESSION[mod]){finished=true;prob=null;log('這一回完成',{單元:mod,題數:sessN});if(window.DajiDay)DajiDay.mark('daily-'+mod,{});render();return speak('這一回完成了！')}return newProb()}
  if(p.type==='cmp'){
   if(p.phase==='build'){const ok=['a','b'].every(k=>{const b=p.build[k],n=p[k];return b[0]===Math.floor(n/100)&&b[1]===Math.floor(n%100/10)&&b[2]===n%10});
    const sum=k=>p.build[k][0]*100+p.build[k][1]*10+p.build[k][2];
@@ -282,7 +285,8 @@ function next(){const p=prob;const n=need();if(n)return note(n);
 
 /* ---------- 操作 ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('.panel')||t.closest('.modal'))return;const p=prob;
- if(t.dataset.mod){mod=t.dataset.mod;log('選單元',{單元:mod});return newProb()}
+ if(t.dataset.mod){mod=t.dataset.mod;sessN=0;finished=false;log('選單元',{單元:mod});return newProb()}
+ if(t.dataset.again){sessN=0;finished=false;log('再做一次',{單元:mod});return newProb()}
  if(t.dataset.b&&p&&p.phase==='build'){const k=t.dataset.b[0],i=+t.dataset.b[1],d=t.dataset.b[2]==='+'?1:-1;p.build[k][i]=Math.max(0,Math.min(9,p.build[k][i]+d));p.checked=false;return render()}
  if(t.dataset.pick&&p&&p.phase==='pick'){p.choice=+t.dataset.pick;return render()}
  if(t.dataset.cell!==undefined&&p&&p.phase==='fill'){const i=+t.dataset.cell;if(i===p.n+p.filled&&p.n+p.filled<10)p.filled++;else if(i===p.n+p.filled-1)p.filled--;else if(i>=p.n)note('一格一格點，從最前面的空格開始。');return render()}
@@ -291,7 +295,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.dataset.pic&&p&&p.type==='mul'){p.showPic=true;p.first=false;log('看圖',{});return render()}
  if(t.dataset.k&&p&&(p.phase==='ask')){const k=t.dataset.k;if(k==='⌫')p.entry=p.entry.slice(0,-1);else if(k==='清除')p.entry='';else if(p.entry.length<3)p.entry+=k;const el=$('entry');if(el)el.textContent=p.entry;$('bDone').classList.toggle('off',!!need());return}});
 $('bDone').onclick=next;
-$('bHome').onclick=()=>{mod=null;prob=null;log('回到選單元',{});render();speak('今天要練哪一個？')};
+$('bHome').onclick=()=>{mod=null;prob=null;finished=false;sessN=0;log('回到選單元',{});render();speak('今天要練哪一個？')};
 $('bAgain').onclick=()=>speak(qText());
 $('bHelp').onclick=()=>{log('我需要幫忙',{});note('老師知道了，等一下喔。')};
 
