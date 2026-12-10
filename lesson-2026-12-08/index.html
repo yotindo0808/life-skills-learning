@@ -207,7 +207,7 @@ let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh/i.test(x.lang))||null}catch(e){}}
 if(window.speechSynthesis){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
 const P={idx:-1,paused:false,token:0,list:[],k:0,story:null,last:-1,lastEnd:0,seq:false,gapT:null};
-function sayOne(text,onend){if(!window.speechSynthesis){setTimeout(()=>onend&&onend(),600);return}try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=.85;if(voice)u.voice=voice;let fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(wd);onend&&onend()};const wd=setTimeout(done,1500+String(text).length*380);u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){onend&&onend()}}
+function sayOne(text,onend){if(!window.speechSynthesis){setTimeout(()=>onend&&onend(),600);return}try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=.85;if(voice)u.voice=voice;let fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(wd);onend&&onend()};const wd=setTimeout(done,1200+String(text).length*280);u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){onend&&onend()}}
 function stopAll(){P.token++;P.idx=-1;P.paused=false;P.seq=false;clearTimeout(P.gapT);try{speechSynthesis.cancel()}catch(e){}markPlay()}
 function speak(t){stopAll();if(t)sayOne(nm(t))}
 /* gap：句子之間停一下，聽到就按的模式用 */

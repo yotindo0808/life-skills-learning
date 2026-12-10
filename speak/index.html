@@ -133,7 +133,7 @@ function bpFix(root){if(!root)return;const w=document.createTreeWalker(root,Node
 let voice=null;function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh/i.test(x.lang))||null}catch(e){}}
 if(window.speechSynthesis){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
 let speaking=false;
-function speak(t,onend){if(!window.speechSynthesis){onend&&setTimeout(onend,500);return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;if(voice)u.voice=voice;speaking=true;let fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(wd);speaking=false;onend&&onend()};const wd=setTimeout(done,1500+String(t).length*380);u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){speaking=false;onend&&onend()}}
+function speak(t,onend){if(!window.speechSynthesis){onend&&setTimeout(onend,500);return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;if(voice)u.voice=voice;speaking=true;let fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(wd);speaking=false;onend&&onend()};const wd=setTimeout(done,1200+String(t).length*280);u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){speaking=false;onend&&onend()}}
 function note(m){const b=$('banner');b.textContent=m;bpFix(b);b.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>b.style.display='none',2800)}
 
 /* ---------- 語音輸入 ---------- */
