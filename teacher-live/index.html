@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>老師即時頁｜大吉學習站</title>
+<title>老師遙控｜大吉學習站</title>
 <style>
 /* 老師在自己的手機或 iPad 上：看他做到哪、說了什麼，並送出跳題、放行、暫停 */
 :root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#1f2430;--muted:#5b6170;--line:#d5dbe3;--accent:#e8772e;--ok:#2f7d5b;--bad:#b3261e;--help:#3a6fb0}
@@ -36,10 +36,16 @@ tr.cur td{background:#fff3ea}
 .log{max-height:280px;overflow:auto;font-size:14px;color:var(--muted)}
 .login{max-width:420px;margin:60px auto}
 @media(max-width:600px){.kv{grid-template-columns:5em minmax(0,1fr)}table{font-size:14px}.hide-s{display:none}}
+.remote{position:sticky;top:58px;z-index:4}
+.big3{display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:10px}
+.big3 button{min-height:96px;font-size:24px;font-weight:700;line-height:1.25;border-radius:18px}
+.big3 small{font-size:15px;font-weight:400}
+.bigok{background:var(--ok);color:#fff}.bigpause{background:#3a3f4b;color:#fff}.bigres{background:#e9edf2}
+.more summary{font-size:17px;cursor:pointer;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
 <body>
-<header><h1>老師即時頁</h1><span id="conn"><i class="dot"></i>未連線</span><button id="logout" hidden>登出</button></header>
+<header><h1>老師遙控</h1><span id="conn"><i class="dot"></i>未連線</span><button id="logout" hidden>登出</button></header>
 
 <div id="loginBox" class="card login" hidden>
   <h2>輸入老師密碼</h2>
@@ -49,6 +55,15 @@ tr.cur td{background:#fff3ea}
 <div id="noApi" class="card login" hidden><h2>還沒有設定雲端後端</h2><p>網站的 daji-config.js 還沒有填入 Apps Script 網址。</p></div>
 
 <main id="app" hidden>
+  <section class="card remote">
+    <div class="big3">
+      <button class="bigok" id="cPass">他說對了<br><small>放行</small></button>
+      <button class="bigpause" id="cPause">暫停<br><small>請他看我</small></button>
+      <button class="bigres" id="cResume">繼續</button>
+    </div>
+    <div class="msg" id="cmdMsg"></div>
+  </section>
+
   <section class="card">
     <h2 id="lessonT">—</h2>
     <div class="now" id="stepT">等待他的 iPad 連線……</div>
@@ -56,27 +71,20 @@ tr.cur td{background:#fff3ea}
     <div id="detail"></div>
   </section>
 
-  <section class="card">
-    <h2>操作他的 iPad（約 5 秒內生效）</h2>
+  <details class="card more">
+    <summary>更多操作與紀錄</summary>
+    <h2 style="margin-top:10px">換步驟</h2>
     <div class="btns">
-      <button id="cPrev">上一步</button><button class="pri" id="cNext">下一步</button><button id="cPass">算他答對，放行</button>
-      <button class="warn" id="cPause">暫停：請他看老師</button><button id="cResume">繼續</button>
+      <button id="cPrev">上一步</button><button id="cNext">下一步</button>
     </div>
     <div class="btns" style="margin-top:10px"><select id="cJump" style="flex:1"></select><button id="cGo">跳過去</button></div>
-    <h2 style="margin-top:14px">你對這一題的判斷</h2>
+    <h2 style="margin-top:14px">你對這一題的判斷（只做紀錄）</h2>
     <div class="btns" id="marks"></div>
-    <div class="msg" id="cmdMsg"></div>
-  </section>
-
-  <section class="card">
-    <h2>每一題的結果</h2>
+    <h2 style="margin-top:14px">每一題的結果</h2>
     <table><thead><tr><th>步驟</th><th>結果</th><th>他說的</th><th class="hide-s">證據句</th></tr></thead><tbody id="tbl"></tbody></table>
-  </section>
-
-  <section class="card">
-    <h2>最近的動作</h2>
+    <h2 style="margin-top:14px">最近的動作</h2>
     <div class="log" id="log"></div>
-  </section>
+  </details>
 </main>
 
 <script src="../daji-config.js"></script>
@@ -125,14 +133,14 @@ function draw(){
  $('log').innerHTML=events.slice(-60).reverse().map(e=>`<div>${esc(String(e.ts).slice(11,19))}｜${esc(e.task)}｜${esc(e.type)}${e.data&&typeof e.data==='object'&&Object.keys(e.data).length?'：'+esc(JSON.stringify(e.data).replace(/[{}"]/g,'')):''}</div>`).join('')}
 
 async function send(type,arg){$('cmdMsg').textContent='送出中……';
- try{const j=await call({action:'cmd',cmd:{type,arg:arg||{}}});$('cmdMsg').textContent=j.ok?'已送出，等他的 iPad 接收（約 5 秒）。':'沒有送出：'+(j.err||'')}catch(e){$('cmdMsg').textContent='沒有送出：連不上後端。'}
+ try{const j=await call({action:'cmd',cmd:{type,arg:arg||{}}});$('cmdMsg').textContent=j.ok?'已送出，等他的 iPad 接收（約 3 秒）。':'沒有送出：'+(j.err||'')}catch(e){$('cmdMsg').textContent='沒有送出：連不上後端。'}
  setTimeout(poll,2500)}
 $('cPrev').onclick=()=>send('prev');$('cNext').onclick=()=>send('next');$('cPass').onclick=()=>send('pass');
 $('cPause').onclick=()=>send('pause');$('cResume').onclick=()=>send('resume');
 $('cGo').onclick=()=>send('jump',{to:+$('cJump').value});
 $('marks').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!state)return;send('mark',{key:state.key,v:b.dataset.m})};
 
-function start(){$('loginBox').hidden=true;$('app').hidden=false;$('logout').hidden=false;poll();clearInterval(timer);timer=setInterval(poll,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
+function start(){$('loginBox').hidden=true;$('app').hidden=false;$('logout').hidden=false;poll();clearInterval(timer);timer=setInterval(poll,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
 function logout(msg){ls.del('daji-tkey');TKEY='';clearInterval(timer);$('app').hidden=true;$('logout').hidden=true;$('loginBox').hidden=false;$('loginMsg').textContent=msg||'請輸入老師密碼。';conn('','未連線')}
 $('logout').onclick=()=>logout();
 $('loginBtn').onclick=async()=>{TKEY=$('tkey').value.trim();if(!TKEY)return;$('loginMsg').textContent='確認中……';

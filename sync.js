@@ -24,7 +24,7 @@ window.DajiSync = (function () {
     setStatus(enabled ? 'wait' : 'off');
     if (!enabled) return;
     tick();
-    setInterval(() => { if (!document.hidden) tick(); }, 5000);
+    setInterval(() => { if (!document.hidden) tick(); }, 3000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   }
   function saveQueue() { ls.set('daji-queue', JSON.stringify(queue.slice(-500))); }
