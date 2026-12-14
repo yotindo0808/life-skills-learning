@@ -283,7 +283,7 @@ function hit(){const q=cq(),x=cx();if(!q||x.phase!=='find'||!P.seq)return;
 /* 按「我做好了」時，題目的判斷 */
 function qNext(q,x){
  if(x.phase==='say'){const t=x.tries[x.tries.length-1].text;const j=judge(q,t);x.lastOk=j.ok;log('自動判斷',{說的:t,正確:j.ok,多回答:j.extra});
-  if(j.ok){x.sayResult=x.sayWrong?'重聽後說對':'一次說對';return finish(q,x,(j.extra&&q.hint)?'答對了！不過'+q.hint:'答對了！')}
+  if(j.ok){x.sayResult=x.sayWrong?'重聽後說對':'一次說對';const longA=clean(t).length>clean(q.ans).length+4;if(longA){x.tooLong=true;log('答案說太多',{說的:t})}return finish(q,x,(j.extra&&q.hint)?'答對了！不過'+q.hint:longA?`答對了！下次只要說「${nm(q.ans)}」就好，不用說整句。`:'答對了！')}
   x.sayWrong++;x.base=x.tries.length;
   if(x.sayWrong===1){x.needReplay=true;x.replayed=false;x.msg=(j.extra&&q.hint)?q.hint+'再聽一次這一句，再說一次。':'再聽一次這一句，再說一次。';x.msgGood=false;return render()}
   x.phase='opt';x.usedOpts=true;x.msg='聽清楚這一句，再選一個。';x.msgGood=false;log('打開選項',{});return render()}

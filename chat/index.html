@@ -85,6 +85,12 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 .mods button small{font-size:17px;color:var(--ok)}
 .tagl{display:inline-block;font-size:13px;border-radius:999px;padding:1px 8px;margin:2px 4px 0 0;background:#eef1f5}
 .tagl.w{background:#fde7d6;color:#8a4b10}.tagl.g{background:#e6f4ec;color:var(--ok)}
+.guide{background:#fffdf3;border:3px solid #f0c94a;border-radius:18px;padding:14px 18px;display:grid;gap:12px}
+.gh{font-size:26px;font-weight:700;color:#7a5a00}
+.gmsg{font-size:26px;background:#fff;border-radius:14px;padding:8px 14px}
+.gmsg mark{background:#ffe066;padding:0 2px;border-radius:4px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.opt{background:#fff;border:3px solid var(--line);font-size:24px;min-height:64px}
+.kbd{display:flex;gap:10px}.kbd input{flex:1;font:inherit;font-size:24px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -135,46 +141,46 @@ const LIB={TIME:[/[一二三四五六七八九十兩\d０-９]\s*(點|:|：)/],P
    k2 第二組也要有；ask 要他問一個問題；min 至少幾個字；re 沒回答到時對方怎麼說；tip 右邊的提示；ok 回答好之後對方先說的話 */
 const SC=[
  {id:'s1',lv:1,ch:'ming',t:'放學的時候',sit:'放學了，同學小明在校門口跟你說話。',turns:[
-  {m:'嗨！你今天放學要去哪裡？',k:[['PLACE','打球','運動']],re:'我是問你，放學以後要去哪一個地方？',tip:'說出一個地方。'},
-  {ok:'好喔！',m:'你明天早上幾點到學校？',k:[['TIME']],re:'我是問時間喔，幾點？',tip:'說一個時間，要有數字。'},
-  {m:'我也差不多。那明天見！',k:[['BYE']],re:'要跟我說再見嗎？',tip:'跟他道別。'}]},
+  {qt:'地點',qw:'哪裡',ex:'回家、去公園、去補習班',m:'嗨！你今天放學要去哪裡？',k:[['PLACE','打球','運動']],re:'我是問你，放學以後要去哪一個地方？',tip:'說出一個地方。'},
+  {qt:'時間',qw:'幾點',ex:'七點、七點半、八點',ok:'好喔！',m:'你明天早上幾點到學校？',k:[['TIME']],re:'我是問時間喔，幾點？',tip:'說一個時間，要有數字。'},
+  {qt:'道別',qw:'見',ex:'明天見、掰掰',m:'我也差不多。那明天見！',k:[['BYE']],re:'要跟我說再見嗎？',tip:'跟他道別。'}]},
  {id:'s2',lv:1,ch:'clerk',t:'在便利商店結帳',sit:'你拿了一瓶水和一包餅乾，到櫃台結帳。',turns:[
-  {m:'你好，歡迎光臨！這些都要結帳嗎？',yn:true,k:[['對','是','要','嗯','好','沒錯']],re:'請問這些都要結帳嗎？',tip:'回答要，還是不要。'},
-  {m:'需要袋子嗎？',yn:true,k:[['要','需要','不用','不要','好','謝']],re:'請問你需要袋子嗎？',tip:'說要不要袋子。'},
-  {m:'一共是五十五元。',k:[['好','給你','這裡','這是','付','拿','收']],re:'一共五十五元喔，你要怎麼付錢呢？',tip:'把錢給店員的時候，可以說什麼？'},
-  {ok:'收你一百元，',m:'找你四十五元。謝謝光臨！',yn:true,no:['光臨'],k:[['謝','掰','再見','拜']],re:'東西拿好了嗎？',tip:'離開前可以說什麼？'}]},
+  {qt:'要不要',qw:'嗎',ex:'要、對',m:'你好，歡迎光臨！這些都要結帳嗎？',yn:true,k:[['對','是','要','嗯','好','沒錯']],re:'請問這些都要結帳嗎？',tip:'回答要，還是不要。'},
+  {qt:'要不要',qw:'嗎',ex:'要、不用，謝謝',m:'需要袋子嗎？',yn:true,k:[['要','需要','不用','不要','好','謝']],re:'請問你需要袋子嗎？',tip:'說要不要袋子。'},
+  {qt:'回應對方',qw:'',ex:'好，給你',m:'一共是五十五元。',k:[['好','給你','這裡','這是','付','拿','收']],re:'一共五十五元喔，你要怎麼付錢呢？',tip:'把錢給店員的時候，可以說什麼？'},
+  {qt:'道別',qw:'',ex:'謝謝、掰掰',ok:'收你一百元，',m:'找你四十五元。謝謝光臨！',yn:true,no:['光臨'],k:[['謝','掰','再見','拜']],re:'東西拿好了嗎？',tip:'離開前可以說什麼？'}]},
  {id:'s3',lv:1,ch:'mom',t:'媽媽傳訊息',sit:'你剛到學校，媽媽傳 LINE 給你。',turns:[
-  {m:'你到學校了嗎？',yn:true,k:[['到了','還沒','快到','已經','在學校','剛到','我到']],re:'我是問你，到學校了沒有？',tip:'告訴媽媽你到了沒有。'},
-  {m:'今天幾點下課？',k:[['TIME']],re:'今天幾點下課呢？要說時間喔。',tip:'說一個時間，要有數字。'},
-  {m:'好，回家路上小心。',k:[['好','知道','謝','嗯','會','ok','OK']],re:'有看到媽媽說的話嗎？',tip:'回一句話，讓媽媽知道你看到了。'}]},
+  {qt:'是不是',qw:'嗎',ex:'到了、還沒',m:'你到學校了嗎？',yn:true,k:[['到了','還沒','快到','已經','在學校','剛到','我到']],re:'我是問你，到學校了沒有？',tip:'告訴媽媽你到了沒有。'},
+  {qt:'時間',qw:'幾點',ex:'四點、三點半',m:'今天幾點下課？',k:[['TIME']],re:'今天幾點下課呢？要說時間喔。',tip:'說一個時間，要有數字。'},
+  {qt:'回應對方',qw:'',ex:'好、知道了',m:'好，回家路上小心。',k:[['好','知道','謝','嗯','會','ok','OK']],re:'有看到媽媽說的話嗎？',tip:'回一句話，讓媽媽知道你看到了。'}]},
  {id:'s4',lv:2,ch:'ming',t:'聊週末',sit:'星期一早上，小明想跟你聊週末。',turns:[
-  {m:'我週末去看電影，很好看！',ask:true,re:'你可以問我一個問題，例如問「什麼」或「跟誰」。',tip:'問小明一個問題。'},
-  {ok:'是動畫片，我跟哥哥一起去的。',m:'你週末做了什麼？',k:[['ACT']],min:4,re:'換你說說看，你週末去了哪裡、做了哪些事？',tip:'說一件你週末做的事。'},
-  {m:'聽起來不錯！你覺得怎麼樣？',k:[['FEEL']],re:'我是問你的感覺，例如開心、累、無聊。',tip:'說你的感覺。'},
-  {m:'下次再跟我說！我先去教室了。',k:[['BYE']],re:'我要走囉！',tip:'跟他道別。'}]},
+  {qt:'問對方問題',qw:'',ex:'你看什麼電影？、你跟誰去？',m:'我週末去看電影，很好看！',ask:true,re:'你可以問我一個問題，例如問「什麼」或「跟誰」。',tip:'問小明一個問題。'},
+  {qt:'做什麼',qw:'做了什麼',ex:'我去公園、我在家看書',ok:'是動畫片，我跟哥哥一起去的。',m:'你週末做了什麼？',k:[['ACT']],min:4,re:'換你說說看，你週末去了哪裡、做了哪些事？',tip:'說一件你週末做的事。'},
+  {qt:'感覺',qw:'覺得怎麼樣',ex:'很開心、有點累',m:'聽起來不錯！你覺得怎麼樣？',k:[['FEEL']],re:'我是問你的感覺，例如開心、累、無聊。',tip:'說你的感覺。'},
+  {qt:'道別',qw:'',ex:'掰掰、等一下見',m:'下次再跟我說！我先去教室了。',k:[['BYE']],re:'我要走囉！',tip:'跟他道別。'}]},
  {id:'s5',lv:2,ch:'kai',t:'表哥受傷了',sit:'表哥阿凱傳訊息給你。',turns:[
-  {m:'我昨天去打籃球，跌倒了。',k:[['還好','痛','沒事','受傷','怎麼','嗎','哪裡','小心','嚴重','保重','休息','醫生','擦藥']],re:'我跌倒了耶，你可以關心我一下嗎？',tip:'關心他，或問他一個問題。'},
-  {ok:'謝謝你問我。只有膝蓋破皮，已經擦藥了。',m:'你最近有運動嗎？',yn:true,k:[['有','沒','會','常','偶爾']],min:3,re:'你最近有沒有運動？做什麼運動？',tip:'說有或沒有，再多說一點。'},
-  {m:'那我們下次一起去走走，好嗎？',yn:true,k:[['好','可以','不','沒空','要','OK','ok']],re:'下次一起去走走，好不好？',tip:'說好或不好。'},
-  {m:'好，再約！',k:[['BYE','約']],re:'那就這樣囉！',tip:'跟他道別。'}]},
+  {qt:'關心對方',qw:'',ex:'你還好嗎？、會痛嗎？',m:'我昨天去打籃球，跌倒了。',k:[['還好','痛','沒事','受傷','怎麼','嗎','哪裡','小心','嚴重','保重','休息','醫生','擦藥']],re:'我跌倒了耶，你可以關心我一下嗎？',tip:'關心他，或問他一個問題。'},
+  {qt:'有沒有',qw:'嗎',ex:'有，我會走路、沒有',ok:'謝謝你問我。只有膝蓋破皮，已經擦藥了。',m:'你最近有運動嗎？',yn:true,k:[['有','沒','會','常','偶爾']],min:3,re:'你最近有沒有運動？做什麼運動？',tip:'說有或沒有，再多說一點。'},
+  {qt:'要不要',qw:'好嗎',ex:'好啊、我沒空',m:'那我們下次一起去走走，好嗎？',yn:true,k:[['好','可以','不','沒空','要','OK','ok']],re:'下次一起去走走，好不好？',tip:'說好或不好。'},
+  {qt:'道別',qw:'',ex:'好，再約、掰掰',m:'好，再約！',k:[['BYE','約']],re:'那就這樣囉！',tip:'跟他道別。'}]},
  {id:'s6',lv:2,ch:'mei',t:'問作業',sit:'晚上，同學小美傳訊息問你作業。',turns:[
-  {m:'今天的作業你寫完了嗎？',yn:true,k:[['寫完','還沒','快','沒有','做完','好了','寫好']],re:'我是問你，作業寫完了沒有？',tip:'說寫完了沒有。'},
-  {m:'第三題好難，你會寫嗎？',yn:true,k:[['會','不會','還沒','難','簡單','不知道']],re:'第三題你會不會寫？',tip:'說會或不會。'},
-  {m:'我明天想問老師。',ask:true,re:'你也可以問我一個問題喔，例如問「什麼時候」。',tip:'問小美一個問題。'},
-  {ok:'好問題！',m:'那明天見囉！',yn:true,k:[['BYE']],re:'我要去睡覺囉！',tip:'跟她道別。'}]},
+  {qt:'是不是',qw:'嗎',ex:'寫完了、還沒',m:'今天的作業你寫完了嗎？',yn:true,k:[['寫完','還沒','快','沒有','做完','好了','寫好']],re:'我是問你，作業寫完了沒有？',tip:'說寫完了沒有。'},
+  {qt:'會不會',qw:'會寫嗎',ex:'會、不會',m:'第三題好難，你會寫嗎？',yn:true,k:[['會','不會','還沒','難','簡單','不知道']],re:'第三題你會不會寫？',tip:'說會或不會。'},
+  {qt:'問對方問題',qw:'',ex:'你什麼時候要問？、你要問什麼？',m:'我明天想問老師。',ask:true,re:'你也可以問我一個問題喔，例如問「什麼時候」。',tip:'問小美一個問題。'},
+  {qt:'道別',qw:'見',ex:'明天見、掰掰',ok:'好問題！',m:'那明天見囉！',yn:true,k:[['BYE']],re:'我要去睡覺囉！',tip:'跟她道別。'}]},
  {id:'s7',lv:3,ch:'ming',t:'約打球',sit:'小明想約你星期六去打球。你可以答應，也可以拒絕。',turns:[
-  {m:'星期六下午要不要一起去打球？',yn:true,k:[['好','可以','要','不行','不能','沒辦法','不要','沒空','OK','ok']],re:'你要不要去呢？',tip:'先說要不要。'},
-  {m:'可以說說為什麼嗎？',k:[['因為','有','想','喜歡','忙','家','補習','累','沒空','媽媽','爸爸']],min:4,re:'我想知道原因，可以多說一點嗎？',tip:'說一個原因，用「因為」開頭。'},
-  {m:'好，那我們再約一次。要約什麼時候、在哪裡？',k:[['TIME','早上','下午','晚上','星期','禮拜','明天','週末']],k2:[['PLACE','球場']],re:'要說時間，也要說地點喔。',tip:'說時間，也要說地點。'},
-  {m:'好，我記下來了。到時候見！',yn:true,k:[['BYE']],re:'就這樣約囉！',tip:'跟他道別。'}]},
+  {qt:'要不要',qw:'要不要',ex:'好啊、我不能去',m:'星期六下午要不要一起去打球？',yn:true,k:[['好','可以','要','不行','不能','沒辦法','不要','沒空','OK','ok']],re:'你要不要去呢？',tip:'先說要不要。'},
+  {qt:'原因',qw:'為什麼',ex:'因為我要補習、因為我想去',m:'可以說說為什麼嗎？',k:[['因為','有','想','喜歡','忙','家','補習','累','沒空','媽媽','爸爸']],min:4,re:'我想知道原因，可以多說一點嗎？',tip:'說一個原因，用「因為」開頭。'},
+  {qt:'時間和地點',qw:'什麼時候、在哪裡',ex:'星期日下午兩點，在公園',m:'好，那我們再約一次。要約什麼時候、在哪裡？',k:[['TIME','早上','下午','晚上','星期','禮拜','明天','週末']],k2:[['PLACE','球場']],re:'要說時間，也要說地點喔。',tip:'說時間，也要說地點。'},
+  {qt:'道別',qw:'見',ex:'到時候見、掰掰',m:'好，我記下來了。到時候見！',yn:true,k:[['BYE']],re:'就這樣約囉！',tip:'跟他道別。'}]},
  {id:'s8',lv:3,ch:'mom',t:'晚回家',sit:'下午五點半了，你還在公車站等公車，媽媽傳訊息來。',turns:[
-  {m:'你怎麼還沒到家？',k:[['因為','在','等','公車','車','塞車','老師','留下','晚']],min:4,re:'你現在在哪裡？為什麼還沒到家？',tip:'說你在哪裡、為什麼還沒到。'},
-  {m:'大概幾點會到家？',k:[['TIME','SOON']],re:'我是問你，幾點會到家？',tip:'說一個時間。'},
-  {m:'好，下次晚回家要先傳訊息給我喔。',k:[['好','知道','對不起','抱歉','會']],re:'下次要先傳訊息，知道嗎？',tip:'讓媽媽知道你聽懂了。'}]},
+  {qt:'原因',qw:'怎麼',ex:'因為公車還沒來',m:'你怎麼還沒到家？',k:[['因為','在','等','公車','車','塞車','老師','留下','晚']],min:4,re:'你現在在哪裡？為什麼還沒到家？',tip:'說你在哪裡、為什麼還沒到。'},
+  {qt:'時間',qw:'幾點',ex:'六點、快到了',m:'大概幾點會到家？',k:[['TIME','SOON']],re:'我是問你，幾點會到家？',tip:'說一個時間。'},
+  {qt:'回應對方',qw:'',ex:'好，知道了、對不起',m:'好，下次晚回家要先傳訊息給我喔。',k:[['好','知道','對不起','抱歉','會']],re:'下次要先傳訊息，知道嗎？',tip:'讓媽媽知道你聽懂了。'}]},
  {id:'s9',lv:3,ch:'clerk',t:'換東西',sit:'你昨天在這家店買的原子筆不能寫。你想換一枝新的。',turns:[
-  {m:'你好，有什麼需要幫忙的嗎？',k:[['換','不能寫','壞','筆','沒水','寫不出']],min:4,re:'請問你需要什麼幫忙呢？',tip:'說出你遇到的問題，和你想怎麼做。'},
-  {m:'好的，請問有帶發票嗎？',yn:true,k:[['有','沒有','沒帶','這裡','忘記','在']],re:'請問有帶發票嗎？',tip:'說有或沒有。'},
-  {m:'好，這是新的筆。還有其他需要嗎？',yn:true,k:[['沒有','不用','謝','好了']],re:'還需要什麼嗎？',tip:'說還要不要，最後說謝謝。'}]}];
+  {qt:'說出你的問題',qw:'需要幫忙',ex:'我的筆不能寫，想換一枝',m:'你好，有什麼需要幫忙的嗎？',k:[['換','不能寫','壞','筆','沒水','寫不出']],min:4,re:'請問你需要什麼幫忙呢？',tip:'說出你遇到的問題，和你想怎麼做。'},
+  {qt:'有沒有',qw:'有帶發票嗎',ex:'有、沒有帶',m:'好的，請問有帶發票嗎？',yn:true,k:[['有','沒有','沒帶','這裡','忘記','在']],re:'請問有帶發票嗎？',tip:'說有或沒有。'},
+  {qt:'要不要',qw:'還有其他需要嗎',ex:'沒有了，謝謝',m:'好，這是新的筆。還有其他需要嗎？',yn:true,k:[['沒有','不用','謝','好了']],re:'還需要什麼嗎？',tip:'說還要不要，最後說謝謝。'}]}];
 
 /* ---------- 紀錄 ---------- */
 let D;try{D=JSON.parse(lsGet('daji-chat-'+today(),'null'))}catch(e){D=null}
@@ -240,6 +246,7 @@ function render(){const c=sc?CH[sc.ch]:null;
  const tn=sc.turns[Math.min(ti,sc.turns.length-1)];
  let R=`<div class="sit"><b>現在的情況</b>${esc(sc.sit)}</div>`;
  if(stage==='chat'){R+=`<div class="tip">${esc(tn.tip||'回覆他的訊息。')}</div><div class="sub">打好字，按「傳送」。</div>`}
+ else if(stage==='guide'){R=guideView(tn)}
  else if(stage==='check'){const L=['我有回答他問的事','別人看得懂我在說什麼','我說的話有禮貌'];
   R+=`<div class="check"><div class="sub">傳送之前，先讀一次你寫的話：</div><div class="mine">${esc(draft)}</div>${L.map((l,i)=>`<button class="ck ${checks[i]?'on':''}" data-ck="${i}"><i>${checks[i]?'✓':''}</i>${l}</button>`).join('')}
    <div class="row2"><button class="fix" data-fix="1">我要改一改</button><button class="send" data-send="1" ${checks.every(Boolean)?'':'disabled'}>確定傳送</button></div></div>`}
@@ -247,28 +254,61 @@ function render(){const c=sc?CH[sc.ch]:null;
   R+=`<div class="msg good">這個對話完成了！</div><div class="sub">${n} 次回覆裡，有 ${f} 次一次就回答好。</div><div class="row2"><button class="send" data-menu="1">回到選對話</button></div>`}
  $('right').innerHTML=R;
  const fd=$('feed');if(fd)fd.scrollTop=fd.scrollHeight;
+ const gi=$('gIn');if(gi){gi.oninput=()=>{if(G0)G0.txt=gi.value};gi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();guideSend()}}}
  const inp=$('inp');if(inp){inp.oninput=()=>{draft=inp.value};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();trySend()}}}
  bpFix(document.body)}
 function trySend(){const inp=$('inp');if(inp)draft=inp.value;if(typing)return;
  if(!clean(draft)){note('先打字，再按「傳送」。');return}
  stage='check';checks=[false,false,false];log('寫好回覆',{內容:draft});render()}
+/* 第一次沒回答到：對方像真實生活一樣回一句；第二次：打開「想一想」引導 */
+const REACT={'重複對方的話':['蛤？你怎麼重複我的話？','咦？那是我問你的耶。'],'照抄提示':['你是在念題目嗎？用你自己的話回答我。'],
+ '只回一兩個字':['什麼？可以說清楚一點嗎？','嗯？然後呢？'],'答非所問':['什麼？我不是問你這個。','你沒回答我的問題啊！','蛤？'],'沒有問問題':['你也可以問我一個問題啊！']};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function reaction(tags){for(const k of ['重複對方的話','照抄提示','沒有問問題','答非所問','只回一兩個字'])if(tags.includes(k))return pick(REACT[k]);return '什麼？我聽不懂。'}
 function deliver(){const tn=sc.turns[ti];const j=judge(tn,draft,turn.m);const r={text:draft,tags:j.tags,ok:j.ok,ts:now()};turn.replies.push(r);
  log('傳送回覆',{對方:turn.m,回覆:draft,類型:j.tags.join('、')||'—',回答到:j.ok,第幾次:turn.replies.length});
  D.turns++;draft='';stage='chat';
  if(j.ok){turn.result=turn.replies.length===1?'一次就回答好':'第二次回答好';if(turn.replies.length===1)D.first++;save();return advance()}
- if(turn.replies.length===1){r.re=nm(tn.re||'我不太懂你的意思，可以再說一次嗎？');save();typing=true;render();setTimeout(()=>{typing=false;render();speak(r.re)},900);return}
- turn.result='次級通過';log('次級通過',{說明:'兩次都沒回答到，對話繼續'});save();advance('好，我知道了。')}
+ if(turn.replies.length===1){r.re=reaction(j.tags);save();typing=true;render();setTimeout(()=>{typing=false;render();speak(r.re)},900);return}
+ r.re='嗯……你想想看，我在問什麼？';G0={step:'type',miss:0,opts:null,txt:''};stage='guide';log('開始引導',{});save();render()}
+/* 引導：① 他在問什麼 ② 只打出關鍵答案 ③ 看例子再打一次 */
+let G0=null;
+const QT=['地點','時間','要不要','是不是','做什麼','感覺','原因','道別','回應對方','問對方問題','關心對方','有沒有'];
+function guideView(tn){const c=CH[sc.ch];let R=`<div class="guide"><div class="gh">想一想</div>`;
+ const msgH=tn.qw?esc(turn.m).replace(new RegExp(tn.qw.split('、').map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g'),m=>`<mark>${m}</mark>`):esc(turn.m);
+ R+=`<div class="sub">${esc(c.n)}說：</div><div class="gmsg">${G0.step==='type'?esc(turn.m):msgH}</div>`;
+ if(G0.step==='type'){if(!G0.opts){const others=QT.filter(x=>x!==tn.qt&&!(tn.qt.includes(x)));const o=[tn.qt];while(o.length<4){const x=pick(others);if(!o.includes(x))o.push(x)}G0.opts=o.sort(()=>Math.random()-.5)}
+  R+=`<div class="q" style="font-size:24px">${esc(c.n)}在問你什麼？</div><div class="opts">${G0.opts.map(o=>`<button class="opt" data-gt="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
+ else{R+=`<div class="msg ${G0.okType?'good':''}">${esc(G0.typeMsg)}</div>`;
+  if(G0.step==='ex')R+=`<div class="tip">可以這樣回答：${esc(tn.ex)}</div>`;
+  R+=`<div class="q" style="font-size:24px">${tn.qt==='問對方問題'||tn.qt==='關心對方'?'打一句問他的話。':'只打出答案就好，不用說整句。'}</div>`;
+  if(G0.err)R+=`<div class="msg">${esc(G0.err)}</div>`;
+  R+=`<div class="kbd"><input id="gIn" type="text" autocomplete="off" value="${esc(G0.txt)}" placeholder="打在這裡"><button class="send" data-gsend="1">傳送</button></div>`}
+ return R+'</div>'}
+function guideType(v){const tn=sc.turns[ti];G0.okType=v===tn.qt;log('引導：選問題類型',{選:v,正確:G0.okType});
+ const w=tn.qw?`「${tn.qw}」`:'';
+ G0.typeMsg=G0.okType?`對！${CH[sc.ch].n}在問「${tn.qt}」。`+(w?`看黃色的${w}。`:''):`${CH[sc.ch].n}是在問「${tn.qt}」`+(w?`，看黃色的${w}。`:'。');
+ G0.step='key';render();setTimeout(()=>{const i=$('gIn');if(i)i.focus()},50)}
+function guideSend(){const tn=sc.turns[ti];const v=($('gIn')||{}).value||'';G0.txt=v;if(!clean(v)){G0.err='先打字。';return render()}
+ const j=judge(tn,v,turn.m);const r={text:v,tags:j.tags.concat(['引導後'+(G0.step==='ex'?'（看例子）':'')]),ok:j.ok,ts:now()};
+ log('引導：回答',{回覆:v,回答到:j.ok,階段:G0.step==='ex'?'看例子':'只打答案'});
+ if(j.ok){turn.replies.push(r);turn.result=G0.step==='ex'?'看例子後回答':'引導後回答';G0=null;stage='chat';save();return advance('喔，好！')}
+ if(G0.step==='key'){G0.step='ex';G0.txt='';G0.err='這還不是答案。看看下面的例子，再打一次。';return render()}
+ turn.replies.push(r);turn.result='引導未完成';G0=null;stage='chat';log('次級通過',{說明:'看例子後還是沒答到'});save();advance('好，我知道了。')}
 function advance(pre){ti++;
  if(ti>=sc.turns.length){stage='end';if(!D.done.includes(sc.id))D.done.push(sc.id);talk.end=now();save();if(window.DajiDay)DajiDay.mark('chat',{first:talk.turns.every(t=>t.result==='一次就回答好')});log('對話完成',{對話:sc.t});render();return}
- const nx=sc.turns[ti];showTurn([pre,nx.ok].filter(Boolean).join(''))}
+ const nx=sc.turns[ti];showTurn(nx.ok||pre||'')}
 function teacherPass(){if(!sc||stage==='end'||stage==='menu'||!turn)return;
  if(stage==='check'){turn.replies.push({text:draft,tags:['老師放行'],ok:true,ts:now()});draft=''}
- else if(!turn.replies.length){note('他還沒有回覆。');return}
+ else if(stage!=='guide'&&!turn.replies.length){note('他還沒有回覆。');return}
+ G0=null;
  turn.result='老師放行';log('老師放行',{});save();stage='chat';advance()}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('.panel')||t.closest('.modal'))return;
  if(t.dataset.sc)return start(t.dataset.sc);
  if(t.id==='sendB')return trySend();
+ if(t.dataset.gt){if(G0&&G0.step==='type')guideType(t.dataset.gt);return}
+ if(t.dataset.gsend)return guideSend();
  if(t.dataset.ck){checks[+t.dataset.ck]=!checks[+t.dataset.ck];return render()}
  if(t.dataset.fix){stage='chat';log('回去改一改',{});return render()}
  if(t.dataset.send){if(!checks.every(Boolean))return;return deliver()}
