@@ -91,11 +91,12 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 .gmsg mark{background:#ffe066;padding:0 2px;border-radius:4px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.opt{background:#fff;border:3px solid var(--line);font-size:24px;min-height:64px}
 .kbd{display:flex;gap:10px}.kbd input{flex:1;font:inherit;font-size:24px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;-webkit-user-select:text;user-select:text}
+.tbtn.off{opacity:.45}
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="top"><a class="tbtn" href="../">首頁</a><span class="tag">練習用</span><div class="title" id="title">對話視窗</div><span class="score" id="score" hidden></span><i id="syncDot" data-s="off"></i><button class="tbtn" id="tbtn">老師</button></header>
+  <header class="top"><a class="tbtn" id="homeLink" href="../">首頁</a><span class="tag">練習用</span><div class="title" id="title">對話視窗</div><span class="score" id="score" hidden></span><i id="syncDot" data-s="off"></i><button class="tbtn" id="tbtn">老師</button></header>
   <main class="main"><section class="left" id="left"></section><section class="right" id="right"></section></main>
   <footer class="bottom"><button class="big again" id="bHome">換一個對話</button><button class="big again" id="bAgain">再聽一次訊息</button><button class="big helpb" id="bHelp">我需要幫忙</button><span class="spacer"></span><button class="big done" id="bDone" hidden>我做好了</button></footer>
 </div>
@@ -104,7 +105,7 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 <aside class="panel" id="panel" aria-label="教師面板">
   <div class="ph"><span>教師面板</span><div class="row"><button class="tbtn" id="pLock">上鎖並關閉</button><button class="tbtn" id="pClose">關閉</button></div></div>
   <div class="pb">
-    <div class="row"><button class="pri" id="pPass">算他回答得好，放行</button></div>
+    <div class="row"><button class="pri" id="pPass">算他回答得好，放行</button><button id="pQuit">結束這個對話（不算完成）</button></div>
     <div><h4>對話等級（他只會看到這一級的對話）</h4><div class="row" id="pLv"></div></div>
     <div><h4>回覆類型統計（今天）</h4><div class="ans" id="pTags"></div></div>
     <div><h4>今天的對話內容</h4><div class="log" id="pTr" style="max-height:300px"></div></div>
@@ -225,8 +226,10 @@ function judge(tn,text,msg){const c=clean(text),cm=clean(msg),tags=[];
 window.__chatJudge=(sid,ti,t)=>{const tn=SC.find(x=>x.id===sid).turns[ti];return judge(tn,t,nm(tn.m))};
 
 /* ---------- 流程 ---------- */
+function busy(){return !!sc&&stage!=='end'&&stage!=='menu'}
+function goMenu(){sc=null;stage='menu';turn=null;G0=null;D.active=null;save();render()}
 function start(id){sc=SC.find(s=>s.id===id);ti=0;talk={id:sc.id,title:sc.t,lv:sc.lv,ts:now(),turns:[]};D.talks.push(talk);save();stage='chat';log('開始對話',{對話:sc.t,等級:sc.lv});showTurn()}
-function showTurn(pre){turn={m:nm(sc.turns[ti].m),pre:pre||'',replies:[],result:''};talk.turns.push(turn);save();
+function showTurn(pre){turn={m:nm(sc.turns[ti].m),pre:pre||'',replies:[],result:''};talk.turns.push(turn);D.active={id:sc.id,ti};save();
  typing=true;draft='';checks=[false,false,false];stage='chat';render();
  setTimeout(()=>{typing=false;render();speak((turn.pre?turn.pre:'')+turn.m)},900)}
 function feed(){const h=[];h.push(`<div class="bub sys">${esc(sc.sit)}</div>`);
@@ -234,7 +237,7 @@ function feed(){const h=[];h.push(`<div class="bub sys">${esc(sc.sit)}</div>`);
   t.replies.forEach(r=>{h.push(`<div class="bub me">${esc(r.text)}</div>`);if(r.re)h.push(`<div class="bub">${esc(r.re)}</div>`)})});
  if(typing)h.push('<div class="typing">…</div>');return h.join('')}
 function render(){const c=sc?CH[sc.ch]:null;
- $('title').textContent=sc?`對話：${sc.t}`:'對話視窗';
+ $('title').textContent=sc?`對話：${sc.t}`:'對話視窗';$('bHome').hidden=busy();$('homeLink').classList.toggle('off',busy());
  $('score').hidden=false;$('score').textContent=`今天一次就回答好：${D.first}`;
  if(stage==='menu'){const list=SC.filter(s=>s.lv===LV);
   $('left').innerHTML=`<div style="padding:24px;display:grid;gap:14px;align-content:start;height:100%"><div class="q">選一個對話</div><div class="mods">${list.map(s=>`<button data-sc="${s.id}"><span>${esc(CH[s.ch].n)}：${esc(s.t)}</span><small>${D.done.includes(s.id)?'今天做過了 ✓':''}</small></button>`).join('')}</div></div>`;
@@ -296,7 +299,7 @@ function guideSend(){const tn=sc.turns[ti];const v=($('gIn')||{}).value||'';G0.t
  if(G0.step==='key'){G0.step='ex';G0.txt='';G0.err='這還不是答案。看看下面的例子，再打一次。';return render()}
  turn.replies.push(r);turn.result='引導未完成';G0=null;stage='chat';log('次級通過',{說明:'看例子後還是沒答到'});save();advance('好，我知道了。')}
 function advance(pre){ti++;
- if(ti>=sc.turns.length){stage='end';if(!D.done.includes(sc.id))D.done.push(sc.id);talk.end=now();save();if(window.DajiDay)DajiDay.mark('chat',{first:talk.turns.every(t=>t.result==='一次就回答好')});log('對話完成',{對話:sc.t});render();return}
+ if(ti>=sc.turns.length){stage='end';D.active=null;if(!D.done.includes(sc.id))D.done.push(sc.id);talk.end=now();save();if(window.DajiDay)DajiDay.mark('chat',{first:talk.turns.every(t=>t.result==='一次就回答好')});log('對話完成',{對話:sc.t});render();return}
  const nx=sc.turns[ti];showTurn(nx.ok||pre||'')}
 function teacherPass(){if(!sc||stage==='end'||stage==='menu'||!turn)return;
  if(stage==='check'){turn.replies.push({text:draft,tags:['老師放行'],ok:true,ts:now()});draft=''}
@@ -312,7 +315,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.dataset.ck){checks[+t.dataset.ck]=!checks[+t.dataset.ck];return render()}
  if(t.dataset.fix){stage='chat';log('回去改一改',{});return render()}
  if(t.dataset.send){if(!checks.every(Boolean))return;return deliver()}
- if(t.dataset.menu||t.id==='bHome'){sc=null;stage='menu';turn=null;return render()}
+ if(t.dataset.menu||t.id==='bHome'){if(busy())return note('先把這個對話做完，才能換。');return goMenu()}
  if(t.dataset.replay||t.id==='bAgain'){if(turn){const last=turn.replies.length?turn.replies[turn.replies.length-1]:null;speak(last&&last.re?last.re:(turn.pre||'')+turn.m)}return}});
 $('bHelp').onclick=()=>{log('我需要幫忙',{});note('老師知道了，等一下喔。')};
 
@@ -359,8 +362,13 @@ function remote(c){log('老師遠端指令',{指令:c.type});
  if(c.type==='pass')teacherPass();
  else if(c.type==='pause'){try{speechSynthesis.cancel()}catch(e){}$('pauseOv').style.display='grid';DajiSync.soon()}
  else if(c.type==='resume'){$('pauseOv').style.display='none';DajiSync.soon()}
- else if(c.type==='prev'||(c.type==='jump'&&c.arg&&c.arg.to===0)){sc=null;stage='menu';render()}
+ else if(c.type==='prev'||(c.type==='jump'&&c.arg&&c.arg.to===0)){log('老師結束對話',{});goMenu()}
  else if(c.type==='next'&&turn&&stage!=='end'){turn.result='老師跳過';advance()}}
+/* 不能中途離開：首頁要做完才能按；重新整理會回到同一句 */
+$('homeLink').onclick=e=>{if(busy()){e.preventDefault();log('想離開對話',{});note('先把這個對話做完，才能離開。需要幫忙就按「我需要幫忙」。')}};
+$('pQuit').onclick=()=>{log('老師結束對話',{});$('panel').classList.remove('open');goMenu()};
+if(D.active){const a=D.active,s0=SC.find(x=>x.id===a.id),tk=D.talks.slice().reverse().find(x=>x.id===a.id&&!x.end);
+ if(s0&&tk){sc=s0;talk=tk;ti=Math.min(a.ti,sc.turns.length-1);const last=talk.turns[talk.turns.length-1];if(last&&!last.result)talk.turns.pop();log('回到沒做完的對話',{對話:sc.t,第幾句:ti+1});showTurn()}else{D.active=null;save()}}
 render();
 if(window.DajiSync)DajiSync.init({getState:syncState,onCmd:remote});
 }

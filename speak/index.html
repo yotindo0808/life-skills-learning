@@ -71,11 +71,12 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 .skipsay{display:block;margin:10px 0;font-size:18px;min-height:52px;padding:8px 18px;border-radius:14px;border:2px dashed #b9772e;background:#fff8ef;color:#7a4a12}
 .ksent{font-size:30px;background:#fff;border-radius:18px;padding:16px 22px;text-align:left;line-height:1.7;max-width:100%}
 .q mark{background:#ffe066;padding:0 2px;border-radius:4px}
+.tbtn.off{opacity:.45}
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="top"><a class="tbtn" href="../">首頁</a><span class="tag">練習用</span><div class="title" id="title">說清楚</div><span class="prog" id="prog"></span><span class="score" id="score" hidden></span><i id="syncDot" data-s="off"></i><button class="tbtn" id="tbtn">老師</button></header>
+  <header class="top"><a class="tbtn" id="homeLink" href="../">首頁</a><span class="tag">練習用</span><div class="title" id="title">說清楚</div><span class="prog" id="prog"></span><span class="score" id="score" hidden></span><i id="syncDot" data-s="off"></i><button class="tbtn" id="tbtn">老師</button></header>
   <main class="main"><section class="left" id="left"></section><section class="right" id="right"></section></main>
   <footer class="bottom"><button class="big again" id="bHome">換練習</button><button class="big again" id="bAgain">再聽一次題目</button><button class="big helpb" id="bHelp">我需要幫忙</button><span class="spacer"></span><button class="big done" id="bDone">我做好了</button></footer>
 </div>
@@ -85,7 +86,7 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
   <div class="ph"><span>教師面板</span><div class="row"><button class="tbtn" id="pLock">上鎖並關閉</button><button class="tbtn" id="pClose">關閉</button></div></div>
   <div class="pb">
     <div><h4>目前</h4><div class="ans" id="pNow"></div></div>
-    <div class="row"><button class="pri" id="pPass">算他答對，放行</button><button id="pSkip">換下一題（不計分）</button></div>
+    <div class="row"><button class="pri" id="pPass">算他答對，放行</button><button id="pSkip">換下一題（不計分）</button><button id="pMenu">回到選練習</button></div>
     <div><h4>今天</h4><table><tbody id="pStats"></tbody></table></div>
     <div><h4>常錯的量詞（所有日子）</h4><div class="ans" id="pWeak"></div></div>
     <div><h4>最近的動作</h4><div class="log" id="pLog"></div></div>
@@ -223,7 +224,7 @@ function diffView(orig,keep){let k=0;return [...orig].map(ch=>{if(/[\s，。、�
 /* ---------- 畫面 ---------- */
 function render(){
  const mdef=mod?MODS.find(m=>m.id===mod):null;$('title').textContent=mod?'說清楚｜'+mdef.title:'說清楚';
- $('prog').textContent=mod&&item?`第 ${Math.min(qi+1,queue.length)}／${queue.length} 題`:'';
+ $('bHome').hidden=busy();$('homeLink').classList.toggle('off',busy());$('prog').textContent=mod&&item?`第 ${Math.min(qi+1,queue.length)}／${queue.length} 題`:'';
  $('score').hidden=!mod;if(mod)$('score').textContent=`今天一次就對：${D[mod].first}`;
  let L='',R='';
  if(!mod){L=`<div class="mods">${MODS.map(m=>`<button data-mod="${m.id}"><span>${m.title}<br><small>${m.desc}</small></span><small>${D[m.id].done?'今天完成了':''}</small></button>`).join('')}</div>`;
@@ -312,7 +313,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.dataset.listen&&item){item.heard++;log('聽句子',{次數:item.heard});speak(item.text,()=>render());return render()}});
 location.hash.replace('#','')&&MODS.some(m=>m.id===location.hash.slice(1))&&setTimeout(()=>start(location.hash.slice(1)),50);
 $('bDone').onclick=next;
-$('bHome').onclick=()=>{mod=null;item=null;queue=[];try{history.replaceState(null,'',location.pathname)}catch(e){}log('回到選練習',{});render()};
+function busy(){return !!mod&&!!item}
+function goMenu(){mod=null;item=null;queue=[];try{history.replaceState(null,'',location.pathname)}catch(e){}log('回到選練習',{});render()}
+$('bHome').onclick=()=>{if(busy())return note('先把這一回做完，才能換。');goMenu()};
 $('bAgain').onclick=()=>speak(qText());
 $('bHelp').onclick=()=>{log('我需要幫忙',{});note('老師知道了，等一下喔。')};
 
@@ -342,7 +345,7 @@ $('pExport').onclick=()=>{const out={頁面:'說清楚',日期:today(),匯出時
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download=`speak_${today().replace(/-/g,'')}.json`;document.body.appendChild(a);a.click();a.remove()};
 $('pClear').onclick=()=>{$('mText').textContent='確定要清除今天的紀錄嗎？（常錯的量詞統計會保留）';$('modal').style.display='grid'};
 $('mNo').onclick=()=>$('modal').style.display='none';
-$('mYes').onclick=()=>{D={mw:{n:0,first:0,done:0},echo:{n:0,first:0,done:0},key:{n:0,first:0,done:0},log:[]};save();$('modal').style.display='none';$('bHome').click()};
+$('mYes').onclick=()=>{D={mw:{n:0,first:0,done:0},echo:{n:0,first:0,done:0},key:{n:0,first:0,done:0},log:[]};save();$('modal').style.display='none';goMenu()};
 
 /* ---------- 雲端同步 ---------- */
 const STEPS=[{key:'menu',title:'選練習'}].concat(MODS.map(m=>({key:m.id,title:m.title})));
@@ -352,13 +355,15 @@ function syncState(){const i=mod?MODS.findIndex(m=>m.id===mod)+1:0;
   detail:{kind:'speak',q,ans,need:need(),phase:item?item.phase:''},steps:STEPS,
   results:STEPS.map(s=>s.key==='menu'?{done:false}:{said:s.key===mod&&item?item.tries.slice(-3).map(t=>t.text):[],r:`做了 ${D[s.key].n} 題，一次就對 ${D[s.key].first} 題`,mark:''}),ts:now()}}
 function remote(c){const a=c.arg||{};log('老師遠端指令',{指令:c.type,參數:a});
- if(c.type==='jump'){if(a.to===0)$('bHome').click();else if(MODS[a.to-1])start(MODS[a.to-1].id)}
+ if(c.type==='jump'){if(a.to===0)goMenu();else if(MODS[a.to-1])start(MODS[a.to-1].id)}
  else if(c.type==='pass')teacherPass();
  else if(c.type==='next'&&item){item.phase='done';next()}
- else if(c.type==='prev')$('bHome').click();
+ else if(c.type==='prev')goMenu();
  else if(c.type==='pause'){try{speechSynthesis.cancel()}catch(e){}$('pauseOv').style.display='grid';DajiSync.soon()}
  else if(c.type==='resume'){$('pauseOv').style.display='none';DajiSync.soon()}}
 window.__item=()=>item;
+$('homeLink').onclick=e=>{if(busy()){e.preventDefault();log('想離開練習',{});note('先把這一回做完，才能離開。需要幫忙就按「我需要幫忙」。')}};
+$('pMenu').onclick=()=>{log('老師回到選練習',{});$('panel').classList.remove('open');goMenu()};
 render();
 if(window.DajiSync)DajiSync.init({getState:syncState,onCmd:remote});
 }
