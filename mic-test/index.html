@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>語音測試</title>
+<style>
+body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:#f6f7f9;color:#1f2430}
+main{max-width:900px;margin:0 auto;padding:18px;display:grid;gap:14px}
+h1{font-size:24px;margin:0}
+.card{background:#fff;border:1px solid #dde2e8;border-radius:16px;padding:14px 16px}
+button{font:inherit;font-size:20px;border:0;border-radius:14px;min-height:64px;padding:0 20px;cursor:pointer}
+.mic{background:#2f5fa0;color:#fff;font-size:24px;width:100%}
+.mic.on{background:#b3261e}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1;background:#eef1f5}
+#heard{font-size:28px;min-height:44px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid #eef1f5;padding:6px;text-align:left;vertical-align:top}
+.y{color:#2f7d5b;font-weight:700}.n{color:#b3261e;font-weight:700}
+#log{font-family:ui-monospace,monospace;font-size:13px;white-space:pre-wrap;max-height:260px;overflow:auto;background:#f6f7f9;border-radius:10px;padding:8px}
+.sub{color:#5b6472;font-size:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>語音測試（老師用）</h1>
+  <div class="card sub" id="env"></div>
+  <div class="card">
+    <div class="sub">請在他的 iPad 上、用 LINE 開這一頁。按藍色按鈕說一句話，說完等字出現；<b>連續做 4 次</b>（第 3、4 次先按「先唸一句」再說）。做完把下面的表格截圖傳給我。</div>
+    <p><button class="mic" id="mic">按這裡說話</button></p>
+    <div id="heard"></div>
+    <div class="row"><button id="tts">先唸一句（模擬題目朗讀）</button><button id="copy">複製紀錄</button><button id="clear">清除</button></div>
+  </div>
+  <div class="card">
+    <table><thead><tr><th>第幾次</th><th>開始</th><th>收到聲音</th><th>有字</th><th>結束</th><th>錯誤</th><th>辨識到</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+  <div class="card"><div class="sub">詳細紀錄</div><div id="log"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const ua=navigator.userAgent;
+$('env').textContent=`瀏覽器：${/ Line\//i.test(ua)?'LINE 內建瀏覽器':/CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'其他'}｜語音辨識：${SR?'有':'沒有'}｜朗讀：${window.speechSynthesis?'有':'沒有'}`;
+let n=0,cur=null,rows=[],t0=0;
+function L(s){const d=((performance.now()-t0)/1000).toFixed(1);$('log').textContent+=`#${n} +${d}s ${s}\n`;$('log').scrollTop=1e9}
+function draw(){$('tb').innerHTML=rows.map(r=>`<tr><td>${r.n}</td>${['start','sound','result','end'].map(k=>`<td class="${r[k]?'y':'n'}">${r[k]?'✓':'—'}</td>`).join('')}<td>${r.err||''}</td><td>${r.text||''}</td></tr>`).join('')}
+function setBtn(on){$('mic').classList.toggle('on',on);$('mic').textContent=on?'說完了':'按這裡說話'}
+$('mic').onclick=()=>{
+ if(cur&&!cur.ended){L('按「說完了」→ stop()');try{cur.r.stop()}catch(e){L('stop 錯誤 '+e)}const c=cur;setTimeout(()=>{if(!c.ended){L('1.5 秒沒有結束訊號 → 強制結束');c.ended=true;setBtn(false)}},1500);return}
+ if(!SR){alert('這個瀏覽器沒有語音辨識');return}
+ let speaking=false;try{speaking=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
+ n++;t0=performance.now();const row={n};rows.push(row);draw();
+ const r=new SR();cur={r,ended:false};const c=cur;r.lang='zh-TW';r.interimResults=true;r.continuous=false;
+ L('新的辨識'+(speaking?'（朗讀還在進行中）':''));
+ r.onstart=()=>{row.start=1;L('start');draw()};
+ r.onaudiostart=()=>{row.sound=1;L('audiostart');draw()};
+ r.onsoundstart=()=>{row.sound=1;L('soundstart');draw()};
+ r.onresult=e=>{let t='',fin=false;for(const x of e.results){t+=x[0].transcript;fin=x.isFinal}row.result=1;row.text=t;$('heard').textContent=t;L('result '+(fin?'(final) ':'')+t);draw()};
+ r.onerror=e=>{row.err=e.error;L('error '+e.error);draw()};
+ r.onend=()=>{row.end=1;c.ended=true;L('end');setBtn(false);draw()};
+ try{speechSynthesis.cancel()}catch(e){}
+ try{r.start();L('start() 已呼叫');setBtn(true)}catch(e){row.err='start 失敗：'+e.message;L('start 失敗 '+e);draw()}
+};
+$('tts').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('小明在公車站等公車。他在哪裡等公車？');u.lang='zh-TW';u.rate=.85;u.onend=()=>L('朗讀結束（onend）');speechSynthesis.speak(u);L('開始朗讀')}catch(e){L('朗讀錯誤 '+e)}};
+$('copy').onclick=()=>{const t=$('env').textContent+'\n'+$('log').textContent;try{navigator.clipboard.writeText(t).then(()=>alert('已複製'),()=>alert('無法複製，請截圖'))}catch(e){alert('無法複製，請截圖')}};
+$('clear').onclick=()=>{rows=[];n=0;$('log').textContent='';$('heard').textContent='';draw()};
+</script>
+</body>
+</html>
