@@ -29,7 +29,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px
   <div class="card sub" id="env"></div>
   <div class="card">
     <div class="sub">請在他的 iPad 上、用 LINE 開這一頁。先選上面的一個方法，按藍色按鈕說一句話，說完按「說完了」，<b>每個方法連續做 3 次</b>，四個方法都做。做完把下面的表格截圖傳給我（或按「複製紀錄」貼給我）。</div>
-    <div class="row" id="modes"><button data-m="new">方法1 每次新的</button><button data-m="reuse">方法2 同一個重複用</button><button data-m="abort">方法3 結束用abort</button><button data-m="frame">方法4 每次新框架</button></div>
+    <div class="row" id="modes"><button data-m="new">方法1 每次新的</button><button data-m="reuse">方法2 同一個重複用</button><button data-m="abort">方法3 結束用abort</button><button data-m="frame">方法4 每次新框架</button><button data-m="reload">方法5 說完重新整理</button></div>
     <p><button class="mic" id="mic">按這裡說話</button></p>
     <div id="heard"></div>
     <div class="row"><button id="tts">先唸一句（模擬題目朗讀）</button><button id="net">模擬雲端同步：關</button><button id="copy">複製紀錄</button><button id="clear">清除</button></div>
@@ -49,22 +49,24 @@ function L(s){const d=((performance.now()-t0)/1000).toFixed(1);$('log').textCont
 function draw(){$('tb').innerHTML=rows.map(r=>`<tr><td>${r.n}</td><td>${r.m}</td>${['start','sound','result','end'].map(k=>`<td class="${r[k]?'y':'n'}">${r[k]?'✓':'—'}</td>`).join('')}<td>${r.err||''}</td><td>${r.text||''}</td></tr>`).join('')}
 function setBtn(on){$('mic').classList.toggle('on',on);$('mic').textContent=on?'說完了':'按這裡說話'}
 let mode='new',shared=null;
+try{const k=JSON.parse(sessionStorage.getItem('mt')||'null');if(k){rows=k.rows;n=k.n;mode=k.mode;$('log').textContent=k.log;draw();sessionStorage.removeItem('mt')}}catch(e){}
+function reloadSoon(){if(mode!=='reload')return;L('0.6 秒後重新整理');setTimeout(()=>{try{sessionStorage.setItem('mt',JSON.stringify({rows,n,mode,log:$('log').textContent}))}catch(e){}location.reload()},600)}
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('sel',x===b));L('換成 '+b.textContent)});
-document.querySelector('#modes button').classList.add('sel');
+document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('sel',x.dataset.m===mode));
 function wire(r,row,c){
  r.onstart=()=>{row.start=1;L('start');draw()};
  r.onaudiostart=()=>{row.sound=1;L('audiostart');draw()};
  r.onsoundstart=()=>{row.sound=1;L('soundstart');draw()};
  r.onresult=e=>{let t='',fin=false;for(const x of e.results){t+=x[0].transcript;fin=x.isFinal}row.result=1;row.text=t;$('heard').textContent=t;L('result '+(fin?'(final) ':'')+t);draw()};
  r.onerror=e=>{row.err=e.error;L('error '+e.error);draw()};
- r.onend=()=>{row.end=1;c.ended=true;L('end');setBtn(false);draw()};}
+ r.onend=()=>{row.end=1;c.ended=true;L('end');setBtn(false);draw();reloadSoon()};}
 $('mic').onclick=()=>{
  if(cur&&!cur.ended){const c=cur;L('按「說完了」→ '+(mode==='abort'?'abort()':'stop()'));
   if(c.frame){try{c.frame.contentWindow.postMessage('stop','*')}catch(e){}}
   else{try{mode==='abort'?c.r.abort():c.r.stop()}catch(e){L('stop 錯誤 '+e)}}
   setTimeout(()=>{if(!c.ended){L('1.5 秒沒有結束訊號 → 強制結束');c.ended=true;setBtn(false)}},1500);return}
  if(!SR){alert('這個瀏覽器沒有語音辨識');return}
- n++;t0=performance.now();const row={n,m:{new:'1',reuse:'2',abort:'3',frame:'4'}[mode]};rows.push(row);draw();
+ n++;t0=performance.now();const row={n,m:{new:'1',reuse:'2',abort:'3',frame:'4',reload:'5'}[mode]};rows.push(row);draw();
  try{speechSynthesis.cancel()}catch(e){}
  if(mode==='frame'){const old=document.getElementById('srf');if(old)old.remove();
   const f=document.createElement('iframe');f.id='srf';f.allow='microphone';f.style.cssText='width:1px;height:1px;border:0;position:absolute;left:-9px';
