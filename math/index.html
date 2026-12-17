@@ -209,6 +209,7 @@ button:disabled{opacity:.45;cursor:default}
 
 <script src="questions.js?v=3"></script>
 <script src="../daylog.js"></script>
+<script src="../daji-voice.js"></script>
 <script>
 /* ================= 共用小工具 ================= */
 const LESSON='math';
@@ -285,7 +286,7 @@ function promptOf(){const s=S[cur];if(s.key==='flow')return '今天的數學小�
 /* ================= 語音輸入（與上課頁相同：說完自動停止） ================= */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srObj=null,srOn=false,srLive='',srFail=!SR;
 function srEnd(r){if(r._done)return;r._done=true;if(window.DajiSync&&DajiSync.hold)DajiSync.hold(false);clearTimeout(r._wd);clearTimeout(r._fin);try{r.onend=null;r.abort()}catch(e){}srOn=false;srObj=null;const t=srLive.trim();try{log('語音結束',{有文字:!!t,有收到聲音:!!r._ok})}catch(e){}if(t)addTry(t,'語音');else render()}
-function micStart(){if(srOn){const r0=srObj;try{r0.stop()}catch(e){}setTimeout(()=>{if(r0&&srObj===r0&&srOn)srEnd(r0)},1500);return}if(srObj){try{srObj.onend=null;srObj.abort()}catch(e){}srObj=null}if(window.DajiSync&&DajiSync.hold)DajiSync.hold(true);if(!SR){srFail=true;render();return}
+function micStart(){if(window.DajiDict&&DajiDict.use()){DajiDict.start();return}if(srOn){const r0=srObj;try{r0.stop()}catch(e){}setTimeout(()=>{if(r0&&srObj===r0&&srOn)srEnd(r0)},1500);return}if(srObj){try{srObj.onend=null;srObj.abort()}catch(e){}srObj=null}if(window.DajiSync&&DajiSync.hold)DajiSync.hold(true);if(!SR){srFail=true;render();return}
  try{speechSynthesis.cancel()}catch(e){}srLive='';const r=new SR();srObj=r;r.lang='zh-TW';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
  r.onresult=e=>{let t='';let fin=false;for(const res of e.results){t+=res[0].transcript;fin=res.isFinal}srLive=t;const h=$('heardTxt');if(h)h.textContent=t;if(fin&&!r.continuous){clearTimeout(r._fin);r._fin=setTimeout(()=>{if(srObj===r&&srOn)srEnd(r)},800)}};
  r.onerror=e=>{log('語音輸入錯誤',{原因:e.error});if(e.error!=='no-speech'&&e.error!=='aborted'){srFail=true;note('語音輸入沒有反應，改用鍵盤上的麥克風說。')}else if(e.error==='no-speech')note('沒有聽到聲音，再按一次，大聲一點說。')};
@@ -327,7 +328,7 @@ function padHTML(){return `<div class="pad">${['1','2','3','4','5','6','7','8','
 let calcOpen=false,calcDisp='0',calcExpr='';
 function calcHTML(){return `<div class="calc"><div class="dsp" id="cdsp">${esc(calcDisp)}</div><div class="keys">${['7','8','9','÷','4','5','6','×','1','2','3','−','0','C','=','+'].map(k=>`<button data-ck="${k}" class="${'÷×−+='.includes(k)?'o':''}">${k}</button>`).join('')}</div></div>`}
 
-function render(){
+function render(){if(window.DajiDict&&DajiDict.holding()){DajiDict.later(render);return}
  const s=S[cur];$('title').textContent=s.title;
  $('dots').innerHTML=S.map((_,i)=>`<i class="${i===cur?'on':i<cur?'pd':''}"></i>`).join('');
  let L='',Rr='';
