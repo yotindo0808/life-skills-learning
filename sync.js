@@ -9,6 +9,7 @@ window.DajiSync = (function () {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
+  let held = false, ctrl = null;
   let key = '', getState = null, onCmd = null, queue = [], lastCmd = -1, busy = false, enabled = false, lastPush = 0, soonT = null, status = 'off';
 
   function init(opt) {
@@ -30,18 +31,26 @@ window.DajiSync = (function () {
   function saveQueue() { ls.set('daji-queue', JSON.stringify(queue.slice(-500))); }
   function event(e) { if (!enabled) return; queue.push(e); if (queue.length > 500) queue = queue.slice(-500); saveQueue(); }
   function soon() {
-    if (!enabled) return;
+    if (!enabled || held) return;
     clearTimeout(soonT);
     soonT = setTimeout(tick, Math.max(300, 1500 - (Date.now() - lastPush)));
   }
+  /* 他按麥克風說話時，暫停所有連線（iPad 在說話時有網路連線，語音辨識會失靈） */
+  function hold(on) {
+    held = !!on; clearTimeout(hold._t);
+    if (held) hold._t = setTimeout(() => hold(false), 60000);
+    if (held) { clearTimeout(soonT); if (ctrl) { try { ctrl.abort(); } catch (e) {} } }
+    else soon();
+  }
   async function tick() {
-    if (!enabled || busy) return;
+    if (!enabled || busy || held) return;
     busy = true; lastPush = Date.now();
     const evs = queue.slice(0, 100);
     let state = null;
     try { state = getState ? getState() : null; } catch (e) {}
     try {
-      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'push', key, events: evs, state, lastCmd }) });
+      ctrl = (window.AbortController ? new AbortController() : null);
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'push', key, events: evs, state, lastCmd }), signal: ctrl ? ctrl.signal : undefined });
       const j = await r.json();
       if (!j.ok) { setStatus('bad', j.err); busy = false; return; }
       queue.splice(0, evs.length); saveQueue();
@@ -50,7 +59,7 @@ window.DajiSync = (function () {
       ls.set('daji-lastcmd', String(lastCmd));
       setStatus('ok');
     } catch (e) { setStatus('wait'); }
-    busy = false;
+    ctrl = null; busy = false;
   }
   function setStatus(s, msg) {
     status = s;
@@ -59,5 +68,5 @@ window.DajiSync = (function () {
     el.dataset.s = s;
     el.title = { off: '沒有雲端同步', wait: '連線中', ok: '已連線', bad: '連線設定有問題：' + (msg || '') }[s];
   }
-  return { init, event, soon, push: tick, get status() { return status; }, get enabled() { return enabled; } };
+  return { init, event, soon, hold, push: tick, get status() { return status; }, get enabled() { return enabled; } };
 })();

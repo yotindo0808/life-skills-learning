@@ -176,14 +176,14 @@ function note(m){const b=$('banner');b.textContent=m;bpFix(b);b.style.display='b
 
 /* ---------- 語音輸入 ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srObj=null,srOn=false,srLive='',srFail=!SR;
-function srEnd(r){if(r._done)return;r._done=true;clearTimeout(r._wd);clearTimeout(r._fin);try{r.onend=null;r.abort()}catch(e){}srOn=false;srObj=null;const t=srLive.trim();try{log('語音結束',{有文字:!!t,有收到聲音:!!r._ok})}catch(e){}if(t)addTry(t,'語音');else{if(item){item.empty=(item.empty||0)+1;log('沒有辨識到',{第幾次:item.empty})}render()}}
-function micStart(){if(srOn){const r0=srObj;try{r0.stop()}catch(e){}setTimeout(()=>{if(r0&&srObj===r0&&srOn)srEnd(r0)},1500);return}if(srObj){try{srObj.onend=null;srObj.abort()}catch(e){}srObj=null}if(!SR){srFail=true;render();return}
+function srEnd(r){if(r._done)return;r._done=true;if(window.DajiSync&&DajiSync.hold)DajiSync.hold(false);clearTimeout(r._wd);clearTimeout(r._fin);try{r.onend=null;r.abort()}catch(e){}srOn=false;srObj=null;const t=srLive.trim();try{log('語音結束',{有文字:!!t,有收到聲音:!!r._ok})}catch(e){}if(t)addTry(t,'語音');else{if(item){item.empty=(item.empty||0)+1;log('沒有辨識到',{第幾次:item.empty})}render()}}
+function micStart(){if(srOn){const r0=srObj;try{r0.stop()}catch(e){}setTimeout(()=>{if(r0&&srObj===r0&&srOn)srEnd(r0)},1500);return}if(srObj){try{srObj.onend=null;srObj.abort()}catch(e){}srObj=null}if(window.DajiSync&&DajiSync.hold)DajiSync.hold(true);if(!SR){srFail=true;render();return}
  try{speechSynthesis.cancel()}catch(e){}srLive='';const r=new SR();srObj=r;r.lang='zh-TW';r.interimResults=true;r.continuous=false;
  r.onresult=e=>{r._ok=true;let t='';let fin=false;for(const res of e.results){t+=res[0].transcript;fin=res.isFinal}srLive=t;const h=$('heardTxt');if(h)h.textContent=t;if(fin&&!r.continuous){clearTimeout(r._fin);r._fin=setTimeout(()=>{if(srObj===r&&srOn)srEnd(r)},800)}};
  r.onerror=e=>{log('語音輸入錯誤',{原因:e.error});if(e.error!=='no-speech'&&e.error!=='aborted'){srFail=true;note('語音輸入沒有反應，改用鍵盤上的麥克風說。')}else if(e.error==='no-speech')note('沒有聽到聲音，再按一次，大聲一點說。')};
  r.onstart=r.onaudiostart=r.onsoundstart=r.onspeechstart=()=>{r._ok=true};
  r.onend=()=>{if(srObj===r)srEnd(r)};
- try{r.start();srOn=true;r._wd=setTimeout(()=>{if(srObj===r&&srOn&&!srLive)note('還沒聽到聲音。說完按「說完了」；一直沒反應，就用下面格子的鍵盤麥克風。')},8000);render()}catch(e){srFail=true;render()}}
+ try{r.start();srOn=true;r._wd=setTimeout(()=>{if(srObj===r&&srOn&&!srLive)note('還沒聽到聲音。說完按「說完了」；一直沒反應，就用下面格子的鍵盤麥克風。')},8000);render()}catch(e){if(window.DajiSync&&DajiSync.hold)DajiSync.hold(false);srOn=false;srFail=true;render()}}
 function addTry(t,via){item.tries.push({text:t,via});item.base=item.base||0;log('說出來',{文字:t,方式:via,階段:item.phase});render()}
 const micIcon='<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 function micBlock(label){const last=item.tries.length>item.base?item.tries[item.tries.length-1]:null;

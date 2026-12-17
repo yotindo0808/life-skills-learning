@@ -27,10 +27,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px
   <h1>語音測試（老師用）</h1>
   <div class="card sub" id="env"></div>
   <div class="card">
-    <div class="sub">請在他的 iPad 上、用 LINE 開這一頁。按藍色按鈕說一句話，說完等字出現；<b>連續做 4 次</b>（第 3、4 次先按「先唸一句」再說）。做完把下面的表格截圖傳給我。</div>
+    <div class="sub">請在他的 iPad 上、用 LINE 開這一頁。先按藍色按鈕說一句話，說完等字出現，<b>連續做 3 次</b>。再按「模擬雲端同步」變成「開」，<b>再做 3 次</b>。做完把下面的表格截圖傳給我。</div>
     <p><button class="mic" id="mic">按這裡說話</button></p>
     <div id="heard"></div>
-    <div class="row"><button id="tts">先唸一句（模擬題目朗讀）</button><button id="copy">複製紀錄</button><button id="clear">清除</button></div>
+    <div class="row"><button id="tts">先唸一句（模擬題目朗讀）</button><button id="net">模擬雲端同步：關</button><button id="copy">複製紀錄</button><button id="clear">清除</button></div>
   </div>
   <div class="card">
     <table><thead><tr><th>第幾次</th><th>開始</th><th>收到聲音</th><th>有字</th><th>結束</th><th>錯誤</th><th>辨識到</th></tr></thead><tbody id="tb"></tbody></table>
@@ -63,6 +63,10 @@ $('mic').onclick=()=>{
  try{r.start();L('start() 已呼叫');setBtn(true)}catch(e){row.err='start 失敗：'+e.message;L('start 失敗 '+e);draw()}
 };
 $('tts').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('小明在公車站等公車。他在哪裡等公車？');u.lang='zh-TW';u.rate=.85;u.onend=()=>L('朗讀結束（onend）');speechSynthesis.speak(u);L('開始朗讀')}catch(e){L('朗讀錯誤 '+e)}};
+let netT=null,netN=0;
+$('net').onclick=()=>{if(netT){clearInterval(netT);netT=null;$('net').textContent='模擬雲端同步：關';L('停止模擬連線');return}
+ const api='https://script.google.com/macros/s/AKfycbw2uASLPtPBGTBlV9LsbMe3pqBlthch_Ve1fyKGbuhSIe9qkmsVsD_-7suQ7e18gvMPIA/exec';
+ netT=setInterval(()=>{netN++;fetch(api,{method:'POST',body:JSON.stringify({action:'ping'})}).then(()=>L('連線 '+netN+' 完成'),()=>L('連線 '+netN+' 失敗'))},3000);$('net').textContent='模擬雲端同步：開';L('開始模擬連線（每 3 秒）')};
 $('copy').onclick=()=>{const t=$('env').textContent+'\n'+$('log').textContent;try{navigator.clipboard.writeText(t).then(()=>alert('已複製'),()=>alert('無法複製，請截圖'))}catch(e){alert('無法複製，請截圖')}};
 $('clear').onclick=()=>{rows=[];n=0;$('log').textContent='';$('heard').textContent='';draw()};
 </script>
