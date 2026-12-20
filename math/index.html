@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>數學小站｜生活自立學習站</title>
+<title>數學小站｜小星球連線中</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/bpmf-iansui@5.3.1/index.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/iansui@5.3.1/index.css" rel="stylesheet">
 <style>
-/* 大吉學習站｜數學小站：每次 3 題，先判斷再按計算機。版面與上課頁一致 */
+/* 小星球連線中｜數學小站：每次 3 題，先判斷再按計算機。版面與上課頁一致 */
 :root{color-scheme:light;--bg:#fbfaf7;--ink:#1f2430;--muted:#5b6170;--left:#e3eef7;--line:#d5dbe3;--accent:#e8772e;--accent-d:#c45f1d;--ok:#2f7d5b;--help:#3a6fb0;--warn:#fff4e5;--bad:#b3261e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -218,7 +218,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const now=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`};
 const lsGet=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let NAME=lsGet('daji-name','大吉');
+let NAME=lsGet('daji-name','小星');
 const nm=s=>String(s).split('NAME').join(NAME);
 const clean=t=>String(t).replace(/[\s，。、！？,.!?「」：:]/g,'');
 
@@ -263,7 +263,7 @@ function log(type,data){const s=S[cur];put({lesson:LESSON,ts:now(),step:s.key,�
 let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh/i.test(x.lang))||null}catch(e){}}
 if(window.speechSynthesis){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
-function speak(t){try{speechSynthesis.cancel();if(!t)return;const u=new SpeechSynthesisUtterance(nm(t));u.lang='zh-TW';u.rate=.85;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+function speak(t){try{speechSynthesis.cancel();if(!t)return;const u=new SpeechSynthesisUtterance(nm(t));u.lang='zh-TW';u.rate=(function(){try{return +localStorage.getItem('daji-rate')||.85}catch(e){return .85}})();if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
 function promptOf(){const s=S[cur];if(s.key==='flow')return '今天的數學小站有三題。每一題都要先想一想，再算。';if(s.key==='end')return '今天的數學小站完成了！';
  const q=s.q,k=phKey();
  if(k==='judge')return q.type==='unit'?q.text:'要用加的、減的，還是不用算？選一個。';
@@ -578,7 +578,7 @@ $('pNote').addEventListener('input',e=>{notes[S[cur].key]=e.target.value});
 $('pRe').onclick=()=>{$('mText').textContent='依目前的層級換一組新題目？這次已經做的部分會留在紀錄裡。';$('modal').dataset.act='re';$('modal').style.display='grid'};
 $('pReOne').onclick=()=>{const s=S[cur];if(!s.q)return;const old=s.q;const q=old.strand==='C'?genC(CFG.C[Math.floor(Math.random()*CFG.C.length)]||'len'):makeQ(old.strand,0,CFG);s.q=q;s.x=freshX(q);log('老師換題',{原本:qLabel(old),換成:qLabel(q)});render();renderPanel()};
 async function renderLog(){const ev=(await allEv()).slice(-40).reverse();$('pLog').innerHTML=ev.map(x=>`<div>${esc(x.ts.slice(5,16))}｜${esc(x.題||'')}｜${esc(x.type)}${Object.keys(x.data).length?'：'+esc(JSON.stringify(x.data).replace(/[{}"]/g,'')):''}</div>`).join('')||'還沒有紀錄'}
-$('pName').value=NAME;$('pNameSave').onclick=()=>{NAME=$('pName').value.trim()||'大吉';lsSet('daji-name',NAME);render()};
+$('pName').value=NAME;$('pNameSave').onclick=()=>{NAME=$('pName').value.trim()||'小星';lsSet('daji-name',NAME);lsSet('daji-name-local','1');render()};
 $('pExport').onclick=async()=>{const ev=await allEv();
  const sum=S.filter(s=>s.q).map(s=>{const q=s.q,x=s.x;return {題號:s.key,層級:qLabel(q),題目:nm(qText(q)),答案:qAnswer(q),判斷:x.judgeRes||'',判斷選過:x.picks||[],列式:x.exprRes||'',答案結果:x.result||'未完成',輸入過的答案:x.ansTries,合理檢查:x.checkRes||'',各步驟:x.optRes,各步驟錯誤次數:x.wrongs,圈圈:x.circ,用了計算機:x.calcUsed,還沒列式就按計算機:x.calcEarly,接龍錯誤:x.chainWrong,他說的:x.tries.map(t=>`${t.ph}：${t.text}`),提示程度:levels[s.key]||'',備註:notes[s.key]||''}});
  const out={頁面:'數學小站',匯出時間:now(),出題層級:CFG,今天的題目摘要:sum,全部紀錄:ev};

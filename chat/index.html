@@ -129,7 +129,7 @@ const now=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.get
 const today=()=>now().slice(0,10);
 const lsGet=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const NAME=lsGet('daji-name','')||'大吉';
+const NAME=lsGet('daji-name','')||'小星';
 
 /* ---------- 對話腳本 ----------
    每一輪：m 對方的訊息；k 回覆裡要出現的詞（每一組至少一個，null 表示說得出內容就可以）；
@@ -196,7 +196,7 @@ function log(type,data){const ev={lesson:LESSON,ts:now(),step:sc?sc.id:'menu',ta
 /* ---------- 朗讀（沒有結束訊號也不會卡住） ---------- */
 let voice=null;function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh/i.test(x.lang))||null}catch(e){}}
 if(window.speechSynthesis){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
-function speak(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+function speak(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=(function(){try{return +localStorage.getItem('daji-rate')||.85}catch(e){return .85}})();if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
 function note(t){const b=$('banner');b.textContent=t;b.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>b.style.display='none',3200)}
 const nm=t=>String(t).replace(/NAME/g,NAME);
 

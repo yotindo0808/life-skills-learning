@@ -77,7 +77,7 @@ body.nozy{font-family:"Iansui","Noto Sans TC","Noto Sans CJK TC","PingFang TC",s
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let NAME='大吉';try{NAME=localStorage.getItem('daji-name')||'大吉'}catch(e){}
+let NAME='小星';try{NAME=localStorage.getItem('daji-name')||'小星'}catch(e){}
 const nm=s=>String(s).split('NAME').join(NAME);
 let CFG={A:0,B:2,C:['len']};try{const c=JSON.parse(localStorage.getItem('daji-math-cfg')||'null');if(c&&c.B)CFG={A:c.v?c.A:0,B:c.B,C:c.C||['len']}}catch(e){}
 $('sA').innerHTML=Object.entries(A_LV).map(([k,v])=>`<option value="${k}" ${CFG.A==k?'selected':''}>${v}</option>`).join('');

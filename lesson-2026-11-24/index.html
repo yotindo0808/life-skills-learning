@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/bpmf-iansui@5.3.1/index.css" rel="stylesheet">
 <style>
-/* 大吉學習站 第 1 堂：聽故事、說回來。橫式 iPad，左邊聽故事、右邊目前這一步 */
+/* 小星球連線中 第 1 堂：聽故事、說回來。橫式 iPad，左邊聽故事、右邊目前這一步 */
 :root{color-scheme:light;--bg:#fbfaf7;--ink:#1f2430;--muted:#5b6170;--left:#e3eef7;--line:#d5dbe3;--accent:#e8772e;--accent-d:#c45f1d;--ok:#2f7d5b;--help:#3a6fb0;--warn:#fff4e5}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -139,7 +139,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const now=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`};
 const lsGet=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let NAME=lsGet('daji-name','大吉');
+let NAME=lsGet('daji-name','小星');
 
 /* ---------- 教材（全部是虛構的練習內容） ---------- */
 const WARM=['我今天早上吃了一個飯糰。','下課以後，我要去圖書館還書。','公車站在便利商店的旁邊，要走五分鐘。','媽媽請我去超市幫忙買兩瓶醬油和一盒雞蛋。'];
@@ -189,7 +189,7 @@ let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh/i.test(x.lang))||null}catch(e){}}
 if(window.speechSynthesis){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
 const P={queue:[],idx:-1,story:null,paused:false,token:0};
-function sayOne(text,onend){if(!window.speechSynthesis){onend&&onend();return}const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=.85;if(voice)u.voice=voice;u.onend=()=>onend&&onend();u.onerror=()=>onend&&onend();speechSynthesis.speak(u)}
+function sayOne(text,onend){if(!window.speechSynthesis){onend&&onend();return}const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=(function(){try{return +localStorage.getItem('daji-rate')||.85}catch(e){return .85}})();if(voice)u.voice=voice;u.onend=()=>onend&&onend();u.onerror=()=>onend&&onend();speechSynthesis.speak(u)}
 function stopAll(){P.token++;P.queue=[];P.idx=-1;P.paused=false;try{speechSynthesis.cancel()}catch(e){}markPlay()}
 function speak(t){stopAll();if(t)sayOne(t)}
 function playStory(story,list){stopAll();const tk=P.token;P.story=story;P.queue=list;let k=0;
@@ -335,7 +335,7 @@ $('pNote').addEventListener('input',e=>{notes[S[cur].task]=e.target.value});
 function renderClips(){$('pClips').innerHTML=clips.length?clips.map(c=>`<div class="clip"><span style="flex:1">${esc(c.label)}</span><button data-pp="${c.url}">播放</button></div>`).join(''):'<div class="ans">還沒有錄音</div>'}
 $('pClips').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(b)playUrl(b.dataset.pp)});
 async function renderLog(){const ev=(await all('events')).filter(x=>x.lesson===LESSON).slice(-40).reverse();$('pLog').innerHTML=ev.map(x=>`<div>${esc(x.ts.slice(11,19))}｜${esc(x.task)}｜${esc(x.type)}${Object.keys(x.data).length?'：'+esc(JSON.stringify(x.data).replace(/[{}"]/g,'')):''}</div>`).join('')||'還沒有紀錄'}
-$('pName').value=NAME;$('pNameSave').onclick=()=>{NAME=$('pName').value.trim()||'大吉';lsSet('daji-name',NAME);render()};
+$('pName').value=NAME;$('pNameSave').onclick=()=>{NAME=$('pName').value.trim()||'小星';lsSet('daji-name',NAME);lsSet('daji-name-local','1');render()};
 const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(blob)});
 $('pExport').onclick=async()=>{
  const ev=(await all('events')).filter(x=>x.lesson===LESSON);const au=(await all('audio')).filter(x=>x.lesson===LESSON);const audio=[];for(const a of au)audio.push({ts:a.ts,label:a.label,mime:a.mime,data:a.blob?await b64(a.blob):null});

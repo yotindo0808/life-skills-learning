@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>生活自立學習站</title>
+<title>小星球連線中｜日常獨立互動練習所</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/bpmf-iansui@5.3.1/index.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/iansui@5.3.1/index.css" rel="stylesheet">
 <style>
-/* 大吉學習站｜首頁：練習區（不用日期分課）＋練習日曆。清單在 pages.json */
+/* 小星球連線中｜日常獨立互動練習所｜首頁：練習區（不用日期分課）＋練習日曆。清單在 pages.json */
 :root{color-scheme:light;--bg:#fbfaf7;--ink:#1f2430;--muted:#5b6170;--left:#e3eef7;--line:#d5dbe3;--accent:#e8772e;--ok:#2f7d5b;--help:#3a6fb0;--warn:#fff4e5}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -16,6 +16,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:22px/1.5 "Bpmf Iansui",
 .app{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:72px 1fr auto}
 .top{display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--line);background:#fff}
 .top h1{margin:0;font-size:28px;font-weight:400;-webkit-text-stroke:.3px var(--ink)}
+.top h1 small{font-family:"Noto Sans TC",sans-serif;font-size:16px;color:var(--muted);-webkit-text-stroke:0;margin-left:10px}
 body.nozy{font-family:"Iansui","Noto Sans TC","PingFang TC",sans-serif}
 .zy{font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:17px;min-height:44px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 14px;color:var(--ink);cursor:pointer}
 .zy b{color:var(--accent)}
@@ -77,7 +78,7 @@ a.card.new{border-color:var(--accent)}
 </head>
 <body>
 <div class="app">
-  <header class="top"><h1 id="hello">我的學習站</h1><div class="today" id="today"></div><button class="zy" id="zyBtn"></button></header>
+  <header class="top"><h1 id="hello">小星球連線中<small>日常獨立互動練習所</small></h1><div class="today" id="today"></div><button class="zy" id="zyBtn"></button></header>
   <main class="main">
     <section id="dailySec" hidden><h2>今天的練習</h2><div id="daily"></div></section>
     <section><h2>練習區</h2><div class="areas" id="areas"></div></section>
@@ -86,31 +87,34 @@ a.card.new{border-color:var(--accent)}
     </section>
     <div id="err"></div>
   </main>
-  <footer class="foot">練習用網站。老師設定雲端同步後，作答會傳給老師。　封存的舊內容：<span id="arch"></span>　老師用：<a href="./paper/">紙本練習</a>　<a href="./teacher-live/">老師遙控</a>　<a href="./mic-test/">語音測試</a></footer>
+  <footer class="foot">練習用網站。老師設定雲端同步後，作答會傳給老師。　封存的舊內容：<span id="arch"></span>　老師用：<a href="./settings/">學生設定</a>　<a href="./paper/">紙本練習</a>　<a href="./teacher-live/">老師遙控</a>　<a href="./mic-test/">語音測試</a></footer>
 </div>
 <script src="./daylog.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 /* 學生連結 ?s=金鑰：記在這台 iPad，所有頁面共用 */
-try{const k=new URLSearchParams(location.search).get('s');if(k){localStorage.setItem('daji-skey',k);history.replaceState(null,'',location.pathname)}}catch(e){}
+try{const k=new URLSearchParams(location.search).get('s');if(k){if(k!==localStorage.getItem('daji-skey')){localStorage.removeItem('daji-lastcmd');localStorage.removeItem('daji-queue')}localStorage.setItem('daji-skey',k);history.replaceState(null,'',location.pathname)}}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=h=>/^\.\/[a-z0-9][a-z0-9\-]*\/(#[a-z0-9\-]+)?$/.test(String(h))?h:null;
-let NAME='大吉';try{NAME=localStorage.getItem('daji-name')||'大吉'}catch(e){}
+/* 學生名字：老師在「學生設定」或雲端名單設定；沒設定就不顯示 */
+let NAME='';try{NAME=(localStorage.getItem('daji-name')||'').trim()}catch(e){}
+/* 這台 iPad 要隱藏的練習區與每日練習（學生設定） */
+const lsArr=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
+const HIDE_AREAS=lsArr('daji-hide-areas'),HIDE_DAILY=lsArr('daji-hide-daily');
 const WK='日一二三四五六';const d0=new Date();
-$('hello').textContent=`${NAME}的學習站`;
-$('today').textContent=`今天：${d0.getMonth()+1} 月 ${d0.getDate()} 日（${WK[d0.getDay()]}）`;
+$('today').textContent=`${NAME?NAME+'，':''}今天：${d0.getMonth()+1} 月 ${d0.getDate()} 日（${WK[d0.getDay()]}）`;
 const COLOR={story:'#3a6fb0',speak:'#e8772e',numsense:'#2f7d5b',math:'#8a5cc2',chat:'#c2477a',daily:'#1f2430'};
 let AREAS=[];
 const FALLBACK={"schema": "daji-pages-v2", "note": "首頁清單。areas 是練習區（id 固定：story 聽故事、speak 說清楚、numsense 數感、math 生活數學、chat 打字與對話），items 是練習區裡的頁面。href 一定要是 ./資料夾名稱/ 的格式，可以在後面加 #英文名稱。soon:true 表示還在製作。archive 是封存的舊內容。 daily 是每天固定的練習清單（照順序，前一項完成才開始下一項）。done 寫完成條件：key 是某個練習的「今天完成」記號，或 area＋n 是某個練習區今天至少做幾題。", "daily": [{"title": "量詞 5 題", "desc": "一把雨傘、一雙鞋子……", "href": "./speak/#mw", "done": {"key": "daily-mw"}}, {"title": "聽一句說一句 3 句", "desc": "聽完整句，再完整說出來", "href": "./speak/#echo", "done": {"key": "daily-echo"}}, {"title": "只說重點 5 題", "desc": "人家問什麼，就只說那個", "href": "./speak/#key", "done": {"key": "daily-key"}}, {"title": "數感 5 題", "desc": "先排出來或數出來，再回答", "href": "./numsense/", "done": {"area": "numsense", "n": 5}}, {"title": "數學小站 3 題", "desc": "先判斷，再算", "href": "./math/", "done": {"area": "math", "n": 3}}], "areas": [{"id": "story", "title": "聽故事", "desc": "聽到答案就按，找到再說。", "icon": "🎧", "items": [{"title": "故事四：忘記帶錢包", "desc": "先用故事三練習，再聽新故事", "href": "./lesson-2026-12-15/"}, {"title": "故事三：去公園", "desc": "聽到就按、換問法再挑戰、把故事說出來", "href": "./lesson-2026-12-08/"}, {"title": "故事一、故事二", "desc": "量詞、再聽故事一、聽故事二", "href": "./lesson-2026-11-26/"}, {"title": "故事一（第一次）", "desc": "聽一句說一句、說回來、找答案", "href": "./lesson-2026-11-24/"}]}, {"id": "speak", "title": "說清楚", "desc": "量詞、聽一句說一句、只說重點。", "icon": "🗣️", "items": [{"title": "量詞", "desc": "一把雨傘、一雙鞋子……每天 5 題", "href": "./speak/#mw"}, {"title": "聽一句說一句", "desc": "聽完整句，再完整說出來", "href": "./speak/#echo"}, {"title": "只說重點", "desc": "問哪裡就說地點，問誰就說人", "href": "./speak/#key"}]}, {"id": "numsense", "title": "數感", "desc": "比大小、合十、一組一組數、九九乘法。", "icon": "🪙", "items": [{"title": "數感小站", "desc": "先排出來或數出來，再回答", "href": "./numsense/"}]}, {"id": "math", "title": "生活數學", "desc": "先判斷要加、要減，還是用乘的。", "icon": "🧮", "items": [{"title": "數學小站", "desc": "每次三題：先看清楚，再想一想，最後才算", "href": "./math/"}]}, {"id": "chat", "title": "打字與對話", "desc": "在對話視窗裡，練習回訊息。", "icon": "💬", "items": [{"title": "對話視窗", "desc": "看訊息、打字回覆，傳送前先檢查", "href": "./chat/"}]}], "archive": [{"title": "舊版首頁（含舊的打字練習）", "href": "./old-course/"}, {"title": "短句二選一與故事閱讀（舊）", "href": "./story-practice/"}]};
 function draw(data){
- AREAS=(data.areas||[]).filter(a=>COLOR[a.id]);
+ AREAS=(data.areas||[]).filter(a=>COLOR[a.id]&&!HIDE_AREAS.includes(a.id));
  const days=DajiDay.get(),td=days[DajiDay.today()]||{};
  $('areas').innerHTML=AREAS.map(a=>{const items=(a.items||[]).filter(i=>safe(i.href));const done=td[a.id];
   return `<div class="area"><div class="hd"><span class="ic" style="border-color:${COLOR[a.id]}">${esc(a.icon||'⭐')}</span><span class="t">${esc(a.title)}<div class="d">${esc(a.desc)}</div>${done?`<span class="done-today">今天做了 ${done.n} 題</span>`:''}</span></div>
   ${a.soon?'<div class="soon">製作中，快好了。</div>':items.map(i=>`<a class="item" href="${safe(i.href)}"><div class="t">${esc(i.title)}</div><div class="d">${esc(i.desc||'')}</div></a>`).join('')}</div>`}).join('');
  $('arch').innerHTML=(data.archive||[]).filter(i=>safe(i.href)).map(i=>`<a href="${safe(i.href)}">${esc(i.title)}</a>`).join('　');
- const daily=(data.daily||[]).filter(i=>safe(i.href));$('dailySec').hidden=!daily.length;
+ const daily=(data.daily||[]).filter(i=>safe(i.href)&&!HIDE_DAILY.includes(i.href));$('dailySec').hidden=!daily.length;
  const isDone=i=>{const c=i.done||{};if(c.key)return !!td[c.key];if(c.area)return (td[c.area]&&td[c.area].n||0)>=(c.n||1);return false};
  let open=true,all=true;
  $('daily').innerHTML='<div class="dl">'+daily.map((i,k)=>{const ok=isDone(i);if(!ok)all=false;let h;

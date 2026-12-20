@@ -1,4 +1,4 @@
-/* 大吉學習站｜練習日曆紀錄：每完成一題，記下「哪一天、哪個練習區、做了幾題、一次就對幾題」。只存在這台 iPad。 */
+/* 小星球連線中｜練習日曆紀錄：每完成一題，記下「哪一天、哪個練習區、做了幾題、一次就對幾題」。只存在這台 iPad。 */
 window.DajiDay = (function () {
   const K = 'daji-days';
   const z = n => String(n).padStart(2, '0');

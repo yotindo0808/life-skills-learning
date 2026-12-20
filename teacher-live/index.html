@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>老師遙控｜大吉學習站</title>
+<title>老師遙控｜小星球連線中</title>
 <style>
-/* 老師在自己的手機或 iPad 上：看他做到哪、說了什麼，並送出跳題、放行、暫停 */
+/* 老師在自己的手機或 iPad 上：選學生，看他做到哪、說了什麼，並送出跳題、放行、暫停 */
 :root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#1f2430;--muted:#5b6170;--line:#d5dbe3;--accent:#e8772e;--ok:#2f7d5b;--bad:#b3261e;--help:#3a6fb0}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
@@ -41,6 +41,9 @@ tr.cur td{background:#fff3ea}
 .big3 button{min-height:96px;font-size:24px;font-weight:700;line-height:1.25;border-radius:18px}
 .big3 small{font-size:15px;font-weight:400}
 .bigok{background:var(--ok);color:#fff}.bigpause{background:#3a3f4b;color:#fff}.bigres{background:#e9edf2}
+.stu{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stu select{width:auto;min-width:12em;flex:1}
+.link{font-size:14px;word-break:break-all;background:var(--bg);border-radius:10px;padding:8px 10px}
 .more summary{font-size:17px;cursor:pointer;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
@@ -55,6 +58,10 @@ tr.cur td{background:#fff3ea}
 <div id="noApi" class="card login" hidden><h2>還沒有設定雲端後端</h2><p>網站的 daji-config.js 還沒有填入 Apps Script 網址。</p></div>
 
 <main id="app" hidden>
+  <section class="card stu" id="stuBar" hidden>
+    <b>學生</b><select id="stuSel"></select>
+  </section>
+
   <section class="card remote">
     <div class="big3">
       <button class="bigok" id="cPass">他說對了<br><small>放行</small></button>
@@ -85,6 +92,18 @@ tr.cur td{background:#fff3ea}
     <h2 style="margin-top:14px">最近的動作</h2>
     <div class="log" id="log"></div>
   </details>
+
+  <details class="card more" id="addBox" hidden>
+    <summary>新增學生</summary>
+    <p class="msg">名字會存在你的 Google 試算表「學生名單」，也會顯示在那位學生的 iPad 首頁、當故事主角。不想用本名可以填暱稱或留白。</p>
+    <div class="btns"><input id="newName" maxlength="12" placeholder="名字或暱稱（可留白）" style="flex:1"><button class="pri" id="addBtn">新增</button></div>
+    <div class="msg" id="addMsg"></div>
+    <div id="addOut" hidden>
+      <p>請用<b>這位學生的 iPad</b> 打開下面的連結一次，之後那台 iPad 的作答就會傳到這位學生名下。這個連結等於學生的通行證，只傳給那台 iPad。</p>
+      <div class="link" id="addLink"></div>
+      <div class="btns" style="margin-top:8px"><button id="copyLink">複製連結</button></div>
+    </div>
+  </details>
 </main>
 
 <script src="../daji-config.js"></script>
@@ -94,15 +113,17 @@ const API=(window.DAJI_CONFIG||{}).api||'';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-let TKEY=ls.get('daji-tkey',''),since=0,events=[],state=null,busy=false,timer=null;
+let TKEY=ls.get('daji-tkey',''),STU=ls.get('daji-tstu',''),since=0,events=[],state=null,busy=false,timer=null;
 const MARKS=['說對','部分對','順話尾','說錯','說不出來'];
 
 async function call(body){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({tkey:TKEY},body))});return r.json()}
 function conn(s,t){$('conn').innerHTML=`<i class="dot ${s}"></i>${esc(t)}`}
 
 async function poll(){if(busy||document.hidden)return;busy=true;
- try{const j=await call({action:'status',since});
+ try{const ask=STU;const j=await call({action:'status',since,student:ask});
+  if(ask!==STU){busy=false;return}   /* 等回應時換了學生：這次結果不用 */
   if(!j.ok){if(/密碼/.test(j.err||'')){logout('密碼不對，請重新輸入。')}else conn('bad',j.err||'錯誤');busy=false;return}
+  drawStu(j);
   since=j.since;if(j.events&&j.events.length){events=events.concat(j.events).slice(-200)}
   state=j.state&&typeof j.state==='object'?j.state:null;
   const age=j.updated?Math.round((j.now-j.updated)/1000):null;
@@ -110,8 +131,28 @@ async function poll(){if(busy||document.hidden)return;busy=true;
   draw()}catch(e){conn('bad','連不上後端，網路有問題？')}
  busy=false}
 
+/* 學生選單（舊版後端沒有學生名單，就不顯示） */
+function drawStu(j){
+ if(!Array.isArray(j.students)){$('stuBar').hidden=true;$('addBox').hidden=true;return}
+ $('stuBar').hidden=false;$('addBox').hidden=false;
+ if(j.student&&j.student!==STU){STU=j.student;ls.set('daji-tstu',STU)}
+ const sel=$('stuSel');
+ const opts=j.students.length?j.students.map(s=>`<option value="${esc(s.id)}">${esc(s.name||'（沒填名字）')}｜${esc(s.id)}</option>`).join(''):'<option value="">還沒有學生，請用下方「新增學生」</option>';
+ if(sel.dataset.sig!==opts){sel.innerHTML=opts;sel.dataset.sig=opts}
+ if(document.activeElement!==sel)sel.value=STU}
+$('stuSel').onchange=()=>{STU=$('stuSel').value;ls.set('daji-tstu',STU);since=0;events=[];state=null;
+ $('lessonT').textContent='—';$('stepT').textContent='讀取中……';$('upd').textContent='';$('detail').innerHTML='';$('tbl').innerHTML='';$('log').innerHTML='';$('cmdMsg').textContent='';busy=false;poll()};
+$('addBtn').onclick=async()=>{$('addMsg').textContent='新增中……';$('addOut').hidden=true;
+ try{const j=await call({action:'addStudent',name:$('newName').value.trim()});
+  if(!j.ok){$('addMsg').textContent='沒有新增：'+(j.err||'');return}
+  const base=location.origin+location.pathname.replace(/teacher-live\/.*$/,'');
+  $('addLink').textContent=`${base}?s=${j.key}`;$('addOut').hidden=false;$('newName').value='';
+  $('addMsg').textContent=`已新增 ${j.name||'（沒填名字）'}｜${j.id}。`;STU=j.id;ls.set('daji-tstu',STU);since=0;events=[];state=null;poll()}
+ catch(e){$('addMsg').textContent='沒有新增：連不上後端。'}};
+$('copyLink').onclick=()=>{const t=$('addLink').textContent;try{navigator.clipboard.writeText(t).then(()=>$('addMsg').textContent='連結已複製。')}catch(e){}};
+
 function draw(){
- if(!state){return}
+ if(!state){$('stepT').textContent='等待這位學生的 iPad 連線……';return}
  $('lessonT').textContent=state.lessonTitle||state.lesson||'';
  $('stepT').textContent=`第 ${state.cur+1}／${(state.steps||[]).length} 步｜${state.title||''}${state.paused?'（暫停中）':''}`;
  $('upd').textContent=state.ts?`他的 iPad 時間：${state.ts}`:'';
@@ -133,7 +174,7 @@ function draw(){
  $('log').innerHTML=events.slice(-60).reverse().map(e=>`<div>${esc(String(e.ts).slice(11,19))}｜${esc(e.task)}｜${esc(e.type)}${e.data&&typeof e.data==='object'&&Object.keys(e.data).length?'：'+esc(JSON.stringify(e.data).replace(/[{}"]/g,'')):''}</div>`).join('')}
 
 async function send(type,arg){$('cmdMsg').textContent='送出中……';
- try{const j=await call({action:'cmd',cmd:{type,arg:arg||{}}});$('cmdMsg').textContent=j.ok?'已送出，等他的 iPad 接收（約 3 秒）。':'沒有送出：'+(j.err||'')}catch(e){$('cmdMsg').textContent='沒有送出：連不上後端。'}
+ try{const j=await call({action:'cmd',student:STU,cmd:{type,arg:arg||{}}});$('cmdMsg').textContent=j.ok?'已送出，等他的 iPad 接收（約 3 秒）。':'沒有送出：'+(j.err||'')}catch(e){$('cmdMsg').textContent='沒有送出：連不上後端。'}
  setTimeout(poll,2500)}
 $('cPrev').onclick=()=>send('prev');$('cNext').onclick=()=>send('next');$('cPass').onclick=()=>send('pass');
 $('cPause').onclick=()=>send('pause');$('cResume').onclick=()=>send('resume');

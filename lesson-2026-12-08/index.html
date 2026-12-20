@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fontsource/bpmf-iansui@5.3.1/index.css" rel="stylesheet">
 <style>
-/* 大吉學習站 第 2 堂：量詞、故事一（新題目）、故事二。語音輸入作答，網頁把關進度 */
+/* 小星球連線中 第 2 堂：量詞、故事一（新題目）、故事二。語音輸入作答，網頁把關進度 */
 :root{color-scheme:light;--bg:#fbfaf7;--ink:#1f2430;--muted:#5b6170;--left:#e3eef7;--line:#d5dbe3;--accent:#e8772e;--accent-d:#c45f1d;--ok:#2f7d5b;--help:#3a6fb0;--warn:#fff4e5;--bad:#b3261e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -149,7 +149,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const now=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`};
 const lsGet=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let NAME=lsGet('daji-name','大吉');
+let NAME=lsGet('daji-name','小星');
 const nm=s=>String(s).split('NAME').join(NAME);
 
 /* ---------- 教材（虛構的練習內容） ---------- */
@@ -209,7 +209,7 @@ let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh/i.test(x.lang))||null}catch(e){}}
 if(window.speechSynthesis){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
 const P={idx:-1,paused:false,token:0,list:[],k:0,story:null,last:-1,lastEnd:0,seq:false,gapT:null};
-function sayOne(text,onend){if(!window.speechSynthesis){setTimeout(()=>onend&&onend(),600);return}try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=.85;if(voice)u.voice=voice;let fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(wd);onend&&onend()};const wd=setTimeout(done,1200+String(text).length*280);u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){onend&&onend()}}
+function sayOne(text,onend){if(!window.speechSynthesis){setTimeout(()=>onend&&onend(),600);return}try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=(function(){try{return +localStorage.getItem('daji-rate')||.85}catch(e){return .85}})();if(voice)u.voice=voice;let fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(wd);onend&&onend()};const wd=setTimeout(done,1200+String(text).length*280);u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){onend&&onend()}}
 function stopAll(){P.token++;P.idx=-1;P.paused=false;P.seq=false;clearTimeout(P.gapT);try{speechSynthesis.cancel()}catch(e){}markPlay()}
 function speak(t){stopAll();if(t)sayOne(nm(t))}
 /* gap：句子之間停一下，聽到就按的模式用 */
@@ -384,7 +384,7 @@ function teacherPass(){const x=cx(),q=cq();if(!q)return;x.findResult=x.findResul
 $('pLevel').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;const s=S[cur];levels[s.task]=b.dataset.lv;log('提示程度',{任務:s.task,程度:b.dataset.lv});renderPanel()});
 $('pNote').addEventListener('input',e=>{notes[S[cur].task]=e.target.value});
 async function renderLog(){const ev=(await allEv()).filter(x=>x.lesson===LESSON).slice(-40).reverse();$('pLog').innerHTML=ev.map(x=>`<div>${esc(x.ts.slice(11,19))}｜${esc(x.task)}｜${esc(x.type)}${Object.keys(x.data).length?'：'+esc(JSON.stringify(x.data).replace(/[{}"]/g,'')):''}</div>`).join('')||'還沒有紀錄'}
-$('pName').value=NAME;$('pNameSave').onclick=()=>{NAME=$('pName').value.trim()||'大吉';lsSet('daji-name',NAME);render()};
+$('pName').value=NAME;$('pNameSave').onclick=()=>{NAME=$('pName').value.trim()||'小星';lsSet('daji-name',NAME);lsSet('daji-name-local','1');render()};
 function qRow(q,x){return {題目:nm(q.q),標準答案:q.ans,找句子:x.findResult||'未完成',按錯句子次數:x.findWrong||0,他說的:x.tries.map(t=>t.text),說答案:x.sayResult||'未完成',一次就對:!!x.first,選項:x.choice||'',老師標記:x.mark||''}}
 function summary(){return {一次就對:score,練習:PRACTICE.map((q,i)=>qRow(q,st['p'+(i+1)])),故事三:QC.map((q,i)=>qRow(q,st['c'+(i+1)])),再挑戰:(st.retry.items||[]).map(it=>qRow(it.q,it.x)),說回來:{他說的:st.retell.tries.map(t=>t.text),說到的重點:POINTS.filter((_,i)=>(st.retell.pts||{})[i])},今天的心情:{選:st.mood.choice||'',說:st.mood.tries.map(t=>t.text)},結束話題:st.bye.tries.map(t=>t.text)}}
 $('pExport').onclick=async()=>{const ev=(await allEv()).filter(x=>x.lesson===LESSON);

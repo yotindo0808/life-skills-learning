@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>大吉｜短句二選一與故事閱讀</title>
+<title>短句二選一與故事閱讀</title>
 <style>
 :root{--ink:#193741;--teal:#186b75;--bg:#f3f7f6;--line:#cadbd9;--muted:#51646a;--soft:#e5f3ee;--gold:#9b6526}
 *{box-sizing:border-box}body{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.58;margin:0}
@@ -43,7 +43,7 @@ audio{max-width:100%;width:100%;margin:6px 0}
 @media(max-width:799px){body{font-size:17px}main{padding:10px}.workspace{grid-template-columns:1fr}.panel{padding:15px}.context p{font-size:18px}.option .choose{font-size:17px}.answer-modes button{flex:1 1 110px}}
 @media(max-height:680px) and (min-width:800px){main{padding-top:7px}.heading{margin-bottom:6px}.tabs{margin:3px 0 6px}.panel{padding:12px 15px}.context p{font-size:18px}h2{font-size:19px}}
 </style></head><body>
-<header><strong>大吉的短句聽讀與故事理解</strong><a href="../">返回原本學習站</a></header>
+<header><strong>短句聽讀與故事理解</strong><a href="../">返回原本學習站</a></header>
 <main>
 <div class="heading"><div><h1>活動通知改變了｜短句聽讀與理解</h1><div class="muted">先聽一句，選一個答案。較完整的故事回答留作進階練習。</div></div><span class="pill" id="progressTitle">讀故事</span></div>
 <nav class="tabs" aria-label="課程步驟"><button type="button" id="readTab" onclick="showReading()">① 短句二選一</button><button type="button" id="questionTab" onclick="showQuestions()">② 進階問答（選做）</button><button type="button" id="summaryTab" onclick="showSummary()">③ 查看紀錄</button></nav>
@@ -52,11 +52,11 @@ audio{max-width:100%;width:100%;margin:6px 0}
 </main><script>
 "use strict";
 const STORY=[
- {title:"收到兩份不同的通知",text:"大吉報名了星期四下午的數位攝影活動。他之前看到的活動公告寫著，下午三點在圖書館二樓教室上課，參加的人需要提前十五分鐘報到。大吉把舊公告的內容記在自己的筆記裡。"},
- {title:"活動時間與地點改變了",text:"星期二晚上，大吉收到一則新的活動通知。通知說，因為二樓教室當天要進行設備檢修，活動地點改到一樓多功能教室，開始時間也提前到下午兩點半。主辦單位提醒參加者，必須在下午兩點十五分以前完成報到。活動內容與需要攜帶的物品沒有改變。"},
- {title:"阿哲只看過舊公告",text:"星期三，大吉和一起報名的阿哲聊天。阿哲拿出之前儲存的公告，說：「我記得活動是三點開始，我們兩點四十五分到就可以了。」大吉知道阿哲看到的是舊公告，但他沒有立刻說明改變的資訊。他先談起活動講師以前拍過的日本街景照片，又提到自己看過的一部日本妖怪影片。"},
- {title:"對方想先知道活動資訊",text:"阿哲聽了一會兒，回答：「那聽起來很有趣。不過，我現在比較想知道明天幾點要到圖書館。」大吉這才拿出新的通知，說活動時間已經改變。阿哲問：「為什麼改時間？地點是不是也換了？」大吉解釋了教室更換的原因，卻一時忘了說新的報到時間。阿哲只好再問：「所以我們明天到底幾點要到？」"},
- {title:"確認資訊，也能繼續分享",text:"兩人重新看過通知，確認了新的報到時間與活動地點。阿哲又問：「你剛才說的日本街景照片，是這次攝影課會介紹的內容嗎？」大吉發現，活動通知沒有寫到這件事。這是他自己另外想分享的話題。他需要把通知中已確認的資訊，和自己感興趣但尚未確認的內容分開說清楚。"}
+ {title:"收到兩份不同的通知",text:"小星報名了星期四下午的數位攝影活動。他之前看到的活動公告寫著，下午三點在圖書館二樓教室上課，參加的人需要提前十五分鐘報到。小星把舊公告的內容記在自己的筆記裡。"},
+ {title:"活動時間與地點改變了",text:"星期二晚上，小星收到一則新的活動通知。通知說，因為二樓教室當天要進行設備檢修，活動地點改到一樓多功能教室，開始時間也提前到下午兩點半。主辦單位提醒參加者，必須在下午兩點十五分以前完成報到。活動內容與需要攜帶的物品沒有改變。"},
+ {title:"阿哲只看過舊公告",text:"星期三，小星和一起報名的阿哲聊天。阿哲拿出之前儲存的公告，說：「我記得活動是三點開始，我們兩點四十五分到就可以了。」小星知道阿哲看到的是舊公告，但他沒有立刻說明改變的資訊。他先談起活動講師以前拍過的日本街景照片，又提到自己看過的一部日本妖怪影片。"},
+ {title:"對方想先知道活動資訊",text:"阿哲聽了一會兒，回答：「那聽起來很有趣。不過，我現在比較想知道明天幾點要到圖書館。」小星這才拿出新的通知，說活動時間已經改變。阿哲問：「為什麼改時間？地點是不是也換了？」小星解釋了教室更換的原因，卻一時忘了說新的報到時間。阿哲只好再問：「所以我們明天到底幾點要到？」"},
+ {title:"確認資訊，也能繼續分享",text:"兩人重新看過通知，確認了新的報到時間與活動地點。阿哲又問：「你剛才說的日本街景照片，是這次攝影課會介紹的內容嗎？」小星發現，活動通知沒有寫到這件事。這是他自己另外想分享的話題。他需要把通知中已確認的資訊，和自己感興趣但尚未確認的內容分開說清楚。"}
 ];
 const QUESTIONS=[
   {
@@ -80,17 +80,17 @@ const QUESTIONS=[
     "scene": 3,
     "choices": [
       "他想知道攝影活動會不會介紹日本照片。",
-      "大吉說了更換原因，卻沒有先完整說出新報到時間。",
+      "小星說了更換原因，卻沒有先完整說出新報到時間。",
       "阿哲並不知道自己報名了哪一場活動。"
     ],
     "answer": 1,
     "help": "想想阿哲在對話中缺少哪一個當下最需要的資訊。",
-    "check": "說明阿哲手上是舊公告，而且大吉一度沒有交代新的報到時間。"
+    "check": "說明阿哲手上是舊公告，而且小星一度沒有交代新的報到時間。"
   },
   {
     "id": "Q3",
     "title": "如何接續對方正在談的內容？",
-    "prompt": "阿哲說：「我現在比較想知道明天幾點要到圖書館。」大吉可以如何接續？",
+    "prompt": "阿哲說：「我現在比較想知道明天幾點要到圖書館。」小星可以如何接續？",
     "scene": 3,
     "choices": [
       "「我最喜歡的妖怪影片裡有很多日本街景。」",
@@ -108,11 +108,11 @@ const QUESTIONS=[
     "scene": 1,
     "choices": [
       "新的報到時間、開始時間、教室位置，以及變動的原因。",
-      "老師以前拍過哪些照片，以及大吉喜歡哪部妖怪影片。",
+      "老師以前拍過哪些照片，以及小星喜歡哪部妖怪影片。",
       "只說有一場攝影活動，不用補充任何改變。"
     ],
     "answer": 0,
-    "help": "想想家人需要知道什麼，才能準時送大吉到正確教室。",
+    "help": "想想家人需要知道什麼，才能準時送小星到正確教室。",
     "check": "先交代時間與地點，必要時補充變動原因，不必把所有細節都放進去。"
   },
   {
@@ -122,11 +122,11 @@ const QUESTIONS=[
     "scene": 2,
     "choices": [
       "先聊日本照片，阿哲沒有參加活動，最後取消課程。",
-      "先收到新通知，阿哲只看過舊公告，大吉一度沒有說清楚，最後一起核對新通知。",
+      "先收到新通知，阿哲只看過舊公告，小星一度沒有說清楚，最後一起核對新通知。",
       "阿哲先收到新通知，活動沒有變更，兩人不用再確認。"
     ],
     "answer": 1,
-    "help": "依照「通知改變 → 阿哲的資訊 → 大吉先分享的內容 → 最後核對」四個步驟整理。",
+    "help": "依照「通知改變 → 阿哲的資訊 → 小星先分享的內容 → 最後核對」四個步驟整理。",
     "check": "檢查四句是否分別提到：①開始時間與地點等改動；②舊公告；③日本街景照片或妖怪影片；④新通知。",
     "scenes": [
       1,
@@ -146,9 +146,9 @@ const QUESTIONS=[
         "hint": "他拿的是哪一份公告？"
       },
       {
-        "before": "③ 大吉先分享",
+        "before": "③ 小星先分享",
         "after": "，沒有立即說明新報到時間。",
-        "hint": "大吉先聊起了什麼？"
+        "hint": "小星先聊起了什麼？"
       },
       {
         "before": "④ 最後兩人一起查看",
@@ -262,9 +262,9 @@ const MICRO=[
   },
   {
     "id": "M07",
-    "title": "大吉先說了什麼？",
-    "clip": "大吉先談日本街景照片和妖怪影片，沒有馬上說新的報到時間。",
-    "question": "大吉一開始先談哪件事？",
+    "title": "小星先說了什麼？",
+    "clip": "小星先談日本街景照片和妖怪影片，沒有馬上說新的報到時間。",
+    "question": "小星一開始先談哪件事？",
     "choices": [
       "日本街景照片和妖怪影片",
       "新的報到時間"
@@ -287,7 +287,7 @@ const MICRO=[
   {
     "id": "M09",
     "title": "一起確認",
-    "clip": "大吉和阿哲一起查看新的活動通知，確認報到時間和教室。",
+    "clip": "小星和阿哲一起查看新的活動通知，確認報到時間和教室。",
     "question": "兩人最後查看什麼來確認？",
     "choices": [
       "新的活動通知",
@@ -299,7 +299,7 @@ const MICRO=[
   {
     "id": "M10",
     "title": "通知寫了什麼？",
-    "clip": "新的活動通知沒有寫攝影課會介紹日本街景照片。那是大吉另外想分享的話題。",
+    "clip": "新的活動通知沒有寫攝影課會介紹日本街景照片。那是小星另外想分享的話題。",
     "question": "通知有寫要介紹日本街景照片嗎？",
     "choices": [
       "有寫",
@@ -314,7 +314,7 @@ let state={page:"read",scene:0,question:0,microIndex:0,microAnswers:{},microText
 try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");if(x&&typeof x==="object"){state.page=["read","questions","summary"].includes(x.page)?x.page:"read";state.scene=Number.isInteger(x.scene)?Math.max(0,Math.min(4,x.scene)):0;state.question=Number.isInteger(x.question)?Math.max(0,Math.min(5,x.question)):0;state.mode=["choice","speech","typing"].includes(x.mode)?x.mode:"choice";state.answers=x.answers&&typeof x.answers==="object"?x.answers:{};state.revealed=x.revealed&&typeof x.revealed==="object"?x.revealed:{};state.readCompleted=!!x.readCompleted;state.microIndex=Number.isInteger(x.microIndex)?Math.max(0,Math.min(MICRO.length-1,x.microIndex)):0;state.microAnswers=x.microAnswers&&typeof x.microAnswers==="object"?x.microAnswers:{};state.page="read";state.microTextShown=false}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn("此裝置無法儲存文字作答",e)}}
 function e(t){return String(t).replace(/[&<>"']/g,function(x){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]})}
-function speak(t){if(!("speechSynthesis" in window)){alert("這個瀏覽器無法使用文字報讀。");return}try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang="zh-TW";u.rate=.87;u.pitch=1;window.speechSynthesis.speak(u)}catch(err){alert("目前無法報讀，請檢查裝置音量。")}}
+function speak(t){if(!("speechSynthesis" in window)){alert("這個瀏覽器無法使用文字報讀。");return}try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang="zh-TW";u.rate=(function(){try{return +localStorage.getItem('daji-rate')||.87}catch(e){return .87}})();u.pitch=1;window.speechSynthesis.speak(u)}catch(err){alert("目前無法報讀，請檢查裝置音量。")}}
 function stopSpeak(){try{window.speechSynthesis.cancel()}catch(e){}}
 function sayStory(n){speak(STORY[n].title+"。"+STORY[n].text)}
 function sayAll(){speak(STORY.map(s=>s.title+"。"+s.text).join("。"))}
@@ -500,7 +500,7 @@ function renderSummary(left,right){
 }
 
 function downloadSummary(){
- let lines=["大吉｜短句聽讀與二選一｜練習紀錄","下載時間："+new Date().toLocaleString("zh-TW"),
+ let lines=["短句聽讀與二選一｜練習紀錄","下載時間："+new Date().toLocaleString("zh-TW"),
  "報讀按鈕次數不等於實際聆聽次數；二選一答對不代表能獨立重述。","","短句練習："];
  MICRO.forEach((m,i)=>{const a=microAnswer(m.id);lines.push((i+1)+"．"+m.question,
  "結果："+(a.correct?"已答對":"未答對"),"首次："+(a.firstCorrect===true?"答對":a.firstCorrect===false?"未答對":"未作答"),
@@ -511,7 +511,7 @@ function downloadSummary(){
  "口說："+(a.speechSubmitted?"已完成":"未確認"),"口說文字："+(a.spokenText||"無"),
  "提示次數："+(a.hints||0),"")});
  const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="大吉_短句聽讀與故事問答紀錄.txt";document.body.appendChild(a);a.click();a.remove();
+ a.href=url;a.download="小星球_短句聽讀與故事問答紀錄.txt";document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
@@ -569,7 +569,7 @@ async function loadAudio(id){
  const blob=audioMap[id]||await getAudio(id);
  if(!blob||!target.isConnected||target.dataset.id!==id)return;
  audioMap[id]=blob;if(recordedUrls[id])URL.revokeObjectURL(recordedUrls[id]);recordedUrls[id]=URL.createObjectURL(blob);
- target.innerHTML='<label>回聽剛才的口說</label><audio controls preload="none" src="'+recordedUrls[id]+'"></audio><a href="'+recordedUrls[id]+'" download="大吉_口說練習_'+id+(blob.type.includes("mp4")?".m4a":".webm")+'">下載這一題的錄音檔</a>';
+ target.innerHTML='<label>回聽剛才的口說</label><audio controls preload="none" src="'+recordedUrls[id]+'"></audio><a href="'+recordedUrls[id]+'" download="小星球_口說練習_'+id+(blob.type.includes("mp4")?".m4a":".webm")+'">下載這一題的錄音檔</a>';
 }
 render();
 </script></body></html>

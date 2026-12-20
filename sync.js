@@ -1,5 +1,6 @@
-/* 大吉學習站｜學生端雲端同步
- * - 學生連結帶 ?s=學生金鑰，第一次打開後記在這台 iPad，之後不用再帶。
+/* 小星球連線中｜學生端雲端同步
+ * - 學生連結帶 ?s=學生金鑰，第一次打開後記在這台 iPad，之後不用再帶。每位學生有自己的金鑰（老師遙控頁「新增學生」）。
+ * - 學生名單上有名字的話，這台 iPad 的學生名字會跟著名單（老師在「學生設定」改過就以那邊為準）。
  * - 每 5 秒把新的作答紀錄與目前進度傳給老師，同時取回老師的指令。
  * - 沒網路時先存在 iPad，連上後補傳。沒有設定後端網址時完全不動作。
  */
@@ -16,7 +17,11 @@ window.DajiSync = (function () {
     getState = opt.getState; onCmd = opt.onCmd;
     try {
       const s = new URLSearchParams(location.search).get('s');
-      if (s) { ls.set('daji-skey', s); history.replaceState(null, '', location.pathname + location.hash); }
+      if (s) {
+        /* 換成另一位學生的連結：舊的指令編號和待傳紀錄不能帶過去 */
+        if (s !== ls.get('daji-skey', '')) { try { localStorage.removeItem('daji-lastcmd'); localStorage.removeItem('daji-queue'); } catch (e) {} }
+        ls.set('daji-skey', s); history.replaceState(null, '', location.pathname + location.hash);
+      }
     } catch (e) {}
     key = ls.get('daji-skey', '');
     lastCmd = Number(ls.get('daji-lastcmd', '-1'));
@@ -57,6 +62,8 @@ window.DajiSync = (function () {
       if (lastCmd < 0) lastCmd = Number(j.maxCmd) || 0;
       (j.cmds || []).forEach(c => { if (c.id > lastCmd) { lastCmd = c.id; try { onCmd && onCmd(c); } catch (e) {} } });
       ls.set('daji-lastcmd', String(lastCmd));
+      /* 學生名單有名字、老師也沒有在這台 iPad 另外設定時，用名單上的名字 */
+      if (j.name && ls.get('daji-name-local', '') !== '1' && ls.get('daji-name', '') !== j.name) ls.set('daji-name', String(j.name).slice(0, 12));
       setStatus('ok');
     } catch (e) { setStatus('wait'); }
     ctrl = null; busy = false;

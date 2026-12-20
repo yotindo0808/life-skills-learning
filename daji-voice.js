@@ -1,4 +1,4 @@
-/* 大吉學習站｜聲音回饋與 iPad 說話方式
+/* 小星球連線中｜聲音回饋與 iPad 說話方式
  * 1. 回饋有聲音：畫面上出現新的回饋（答對、答錯、提示）時，先響一聲，再把那句話唸出來。
  * 2. iPad 改用鍵盤聽寫：iPad 的網頁語音辨識在同一頁只有第一次有效（老師 12/17 用語音測試頁實測）。
  *    所以在 iPad 上按藍色按鈕時，直接打開文字框和鍵盤，請他按鍵盤上的麥克風說；
@@ -35,7 +35,7 @@
   if (window.speechSynthesis) { pick(); try { speechSynthesis.addEventListener('voiceschanged', pick); } catch (e) {} }
   function say(t) {
     if (!window.speechSynthesis || !t) return;
-    try { const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; u.rate = 0.85; if (voice) u.voice = voice; speechSynthesis.speak(u); } catch (e) {}
+    try { const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; u.rate = (function () { try { return +localStorage.getItem('daji-rate') || 0.85; } catch (e) { return 0.85; } })(); if (voice) u.voice = voice; speechSynthesis.speak(u); } catch (e) {}
   }
   const dictating = () => { const a = document.activeElement; return !!(a && a.id === 'kbdIn'); };
   let last = '', timer = null;

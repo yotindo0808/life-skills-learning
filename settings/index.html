@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>學生設定｜小星球連線中</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 小星球連線中｜學生設定：每位學生用自己的 iPad，這裡的設定只存在這台 iPad。
+ * 教師密碼和其他頁面的「老師」按鈕共用（daji-pin）。 */
+:root{color-scheme:light;--bg:#fbfaf7;--ink:#1f2430;--muted:#5b6170;--line:#d5dbe3;--accent:#e8772e;--ok:#2f7d5b;--help:#3a6fb0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Noto Sans TC","PingFang TC",sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);background:#fff}
+header h1{margin:0;font-size:24px;font-weight:500}
+header a{margin-left:auto;color:var(--help);font-size:18px}
+main{max-width:860px;margin:0 auto;padding:20px 24px 40px;display:grid;gap:18px}
+section{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 20px;display:grid;gap:10px}
+h2{margin:0;font-size:20px;font-weight:500}
+.sub{font-size:16px;color:var(--muted)}
+input[type=text]{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.btn{font:inherit;min-height:48px;padding:6px 18px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button.on{border-color:var(--accent);background:#fff3ea;font-weight:500}
+.btn.pri{background:var(--ok);border-color:var(--ok);color:#fff}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 10px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.checks input{width:24px;height:24px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.msg{font-size:17px;color:var(--ok);min-height:26px}
+.cloud{font-size:17px;background:var(--bg);border-radius:12px;padding:10px 14px}
+.lock{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:10}
+.lock .box{background:#fff;border:2px solid var(--line);border-radius:20px;padding:24px;text-align:center;display:grid;gap:12px}
+#pinDots{font-size:34px;letter-spacing:12px;min-height:44px}
+#pinPad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}
+#pinPad button{font:inherit;font-size:26px;height:64px;border:2px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="lock" id="lock"><div class="box"><div id="pinMsg"></div><div id="pinDots"></div><div id="pinPad"></div><a href="../">回首頁</a></div></div>
+<header><h1>學生設定（只改這台 iPad）</h1><a href="../">回首頁</a></header>
+<main id="main" hidden>
+  <section>
+    <h2>學生名字</h2>
+    <div class="sub">首頁會打招呼，故事和題目的主角也會用這個名字。沒填的話，主角叫「小星」，首頁不顯示名字。</div>
+    <input type="text" id="name" maxlength="12" autocomplete="off">
+  </section>
+  <section>
+    <h2>語音速度</h2>
+    <div class="sub">網頁唸故事、題目和回饋的速度。</div>
+    <div class="row"><div class="seg" id="rate"></div><button class="btn" id="tryRate">試聽</button></div>
+  </section>
+  <section>
+    <h2>注音</h2>
+    <div class="sub">首頁和數學小站的字要不要帶注音。學生在首頁也能自己切換。</div>
+    <div class="seg" id="zy"></div>
+  </section>
+  <section>
+    <h2>首頁顯示的練習區</h2>
+    <div class="sub">沒勾的練習區不會出現在首頁。</div>
+    <div class="checks" id="areas"></div>
+  </section>
+  <section>
+    <h2>今天的練習清單</h2>
+    <div class="sub">每天依序要做的練習。沒勾的項目，這位學生不用做。</div>
+    <div class="checks" id="daily"></div>
+  </section>
+  <section>
+    <h2>雲端紀錄</h2>
+    <div class="cloud" id="cloud"></div>
+  </section>
+  <div class="row"><button class="btn pri" id="save">儲存設定</button><span class="msg" id="msg"></span></div>
+</main>
+<script src="../daji-config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const arr=k=>{try{const v=JSON.parse(ls.get(k,'[]'));return Array.isArray(v)?v:[]}catch(e){return []}};
+
+/* ---- 教師密碼（和其他頁面的「老師」按鈕同一組） ---- */
+let PIN=ls.get('daji-pin',''),pinIn='',pinNew='';
+function pinShow(){$('pinMsg').textContent=!PIN?(pinNew?'請再輸入一次，確認密碼':'第一次使用：請設定 4 位數的教師密碼'):'請輸入教師密碼';$('pinDots').textContent='●'.repeat(pinIn.length)+'○'.repeat(4-pinIn.length)}
+$('pinPad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}">${k}</button>`).join('');
+$('pinPad').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+ if(k==='⌫'){pinIn=pinIn.slice(0,-1);return pinShow()}
+ if(pinIn.length>=4)return;pinIn+=k;pinShow();if(pinIn.length<4)return;
+ const v=pinIn;pinIn='';
+ setTimeout(()=>{
+  if(!PIN){if(!pinNew){pinNew=v;return pinShow()}if(v===pinNew){PIN=v;ls.set('daji-pin',PIN);return unlock()}pinNew='';$('pinMsg').textContent='兩次不一樣，請重新設定';return}
+  if(v===PIN)unlock();else{$('pinMsg').textContent='密碼不對，請再試一次';$('pinDots').textContent='○○○○'}
+ },150)};
+pinShow();
+function unlock(){$('lock').hidden=true;$('main').hidden=false;load()}
+
+/* ---- 設定內容 ---- */
+const RATES=[[.7,'慢'],[.85,'一般'],[1,'快']];
+let rate=+ls.get('daji-rate','.85')||.85, zy=ls.get('daji-zhuyin','on')!=='off';
+function seg(el,list,cur,on){el.innerHTML=list.map(([v,t])=>`<button data-v="${v}" class="${v===cur?'on':''}">${t}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;on(b.dataset.v);el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}}
+function load(){
+ $('name').value=ls.get('daji-name','');
+ seg($('rate'),RATES,rate,v=>{rate=+v});
+ seg($('zy'),[['on','有注音'],['off','不要注音']],zy?'on':'off',v=>{zy=v==='on'});
+ const hideA=arr('daji-hide-areas'),hideD=arr('daji-hide-daily');
+ const draw=data=>{
+  $('areas').innerHTML=(data.areas||[]).map(a=>`<label><input type="checkbox" data-area="${esc(a.id)}" ${hideA.includes(a.id)?'':'checked'}>${esc(a.icon||'')} ${esc(a.title)}</label>`).join('');
+  $('daily').innerHTML=(data.daily||[]).map(i=>`<label><input type="checkbox" data-daily="${esc(i.href)}" ${hideD.includes(i.href)?'':'checked'}>${esc(i.title)}</label>`).join('')||'<div class="sub">目前沒有每日練習。</div>';
+ };
+ fetch('../pages.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(draw).catch(()=>{$('areas').innerHTML='<div class="sub">練習清單讀取失敗，請連上網路再開一次。</div>'});
+ const api=((window.DAJI_CONFIG||{}).api)||'',key=ls.get('daji-skey','');
+ $('cloud').textContent=!api?'這個網站還沒設定雲端同步，作答紀錄只存在這台 iPad。':key?'這台 iPad 已經連上一位學生的雲端紀錄，作答會傳給老師。要換學生，請用老師遙控頁「新增學生」給的連結重新打開網站。':'這台 iPad 還沒連上雲端紀錄。請到老師遙控頁「新增學生」，用那位學生的連結打開網站一次。';
+}
+$('tryRate').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('星期六早上，爸爸帶我去游泳。');u.lang='zh-TW';u.rate=rate;const v=speechSynthesis.getVoices().find(x=>/zh[-_]TW/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+$('save').onclick=()=>{
+ const n=$('name').value.trim();if(n)ls.set('daji-name',n);else ls.del('daji-name');
+ ls.set('daji-name-local','1');   /* 老師在這台 iPad 設過名字，雲端名單的名字就不蓋過去 */
+ ls.set('daji-rate',String(rate));
+ ls.set('daji-zhuyin',zy?'on':'off');
+ const off=sel=>[...document.querySelectorAll(sel)].filter(x=>!x.checked);
+ ls.set('daji-hide-areas',JSON.stringify(off('[data-area]').map(x=>x.dataset.area)));
+ ls.set('daji-hide-daily',JSON.stringify(off('[data-daily]').map(x=>x.dataset.daily)));
+ $('msg').textContent='已儲存。回首頁就會看到新的設定。';setTimeout(()=>$('msg').textContent='',4000);
+};
+}
+</script>
+</body>
+</html>

@@ -172,7 +172,7 @@ function bpFix(root){if(!root)return;const w=document.createTreeWalker(root,Node
 let voice=null;function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh/i.test(x.lang))||null}catch(e){}}
 if(window.speechSynthesis){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
 let speaking=false;
-function speak(t,onend){if(!window.speechSynthesis){onend&&setTimeout(onend,500);return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;if(voice)u.voice=voice;speaking=true;let fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(wd);speaking=false;onend&&onend()};const wd=setTimeout(done,1200+String(t).length*280);u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){speaking=false;onend&&onend()}}
+function speak(t,onend){if(!window.speechSynthesis){onend&&setTimeout(onend,500);return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=(function(){try{return +localStorage.getItem('daji-rate')||.85}catch(e){return .85}})();if(voice)u.voice=voice;speaking=true;let fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(wd);speaking=false;onend&&onend()};const wd=setTimeout(done,1200+String(t).length*280);u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){speaking=false;onend&&onend()}}
 function note(m){const b=$('banner');b.textContent=m;bpFix(b);b.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>b.style.display='none',2800)}
 
 /* ---------- 語音輸入 ---------- */
@@ -199,7 +199,7 @@ function pickMW(n){const seen=new Set();const score=m=>{const s=W[m[0]]||{ok:0,b
  const sorted=MW.slice().sort((a,b)=>score(b)-score(a));const out=[];for(const m of sorted){if(out.length>=n)break;if(!seen.has(m[0])){seen.add(m[0]);out.push(m)}}return shuffle(out)}
 function mkMW(m){return {kind:'mw',noun:m[0],ok:m[1],num:NUM[Math.floor(Math.random()*3)],phase:'say',tries:[],base:0,first:true}}
 function mkEcho(text){return {kind:'echo',text,phase:'listen',tries:[],base:0,first:true,heard:0,att:0}}
-const NAMEK=lsGet('daji-name','')||'大吉';const nmk=t=>t.replace(/NAME/g,NAMEK);
+const NAMEK=lsGet('daji-name','')||'小星';const nmk=t=>t.replace(/NAME/g,NAMEK);
 function mkKey(k){const a=k[4];return {kind:'key',sent:nmk(k[0]),q:nmk(k[1]),cat:k[2],qw:k[3],acc:a,ans:a[0],text:nmk(k[0])+' '+nmk(k[1]),phase:'type',tries:[],base:0,first:true,wrong:0}}
 function pickKey(n){const out=[],used=new Set();for(const k of shuffle(KEY)){if(out.length>=n)break;if(used.has(k[0]))continue;used.add(k[0]);out.push(k)}return out.map(mkKey)}
 const catWord=c=>({人:'是誰',地點:'地點',時間:'時間',東西:'什麼東西',數量:'數量',做什麼:'做的事'})[c]||c;

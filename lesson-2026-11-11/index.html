@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>大吉｜商品標價與購物合計｜生活自立學習站</title>
+<title>商品標價與購物合計｜小星球連線中</title>
 <style>
 :root{--ink:#203b45;--teal:#217078;--mint:#e6f3ef;--line:#c7d8d9;--muted:#526872;--bg:#f4f7f6}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:18px;line-height:1.55}
@@ -29,7 +29,7 @@ textarea{resize:vertical;min-height:118px}
 @media(max-width:740px){body{font-size:17px}.twocol{grid-template-columns:1fr}h1{font-size:22px}.context p{font-size:18px}.ask{padding:14px}.card{padding:14px}}
 @media(orientation:landscape) and (min-width:741px) and (max-height:760px){main{padding-top:8px}.card{padding:12px 15px}.context,.ask{padding:13px}.context p{font-size:18px}.nav{margin:5px 0 8px}.choices button{min-height:44px;padding:7px 10px}}
 </style></head>
-<body><header><strong>生活自立學習站｜大吉的主題課程</strong><a href="../">返回原網站首頁</a></header>
+<body><header><strong>小星球連線中｜主題課程</strong><a href="../">返回原網站首頁</a></header>
 <main><div class="top"><div><h1>商品標價與購物合計｜加減乘練習</h1><div class="muted">模擬商品與價格；依照紙本學習單練習，不取代教師的實際觀察。</div></div><span id="totalProgress" class="progress"></span></div>
 <nav class="nav" aria-label="選擇當日學習任務">
 <button type="button" id="tabPrice" onclick="switchTab('price')">① 讀標價</button>
@@ -42,7 +42,7 @@ textarea{resize:vertical;min-height:118px}
 const QUESTIONS=[
  {id:"M1",text:"飯糰 35 元、豆漿 30 元，各買 1 個，總共多少元？",kind:"add",amount:65,accept:["35+30","30+35"],explain:"兩種不同商品的價錢合在一起。"},
  {id:"M2",text:"鉛筆每枝 10 元，買 3 枝，總共多少元？",kind:"mul",amount:30,accept:["10*3","3*10","10+10+10"],explain:"每枝 10 元，共 3 枝，先用 10＋10＋10 表示也可以。"},
- {id:"M3",text:"大吉帶 100 元，買 45 元午餐，還剩多少元？",kind:"sub",amount:55,accept:["100-45"],explain:"從原本的 100 元扣掉花出去的 45 元。"},
+ {id:"M3",text:"小星帶 100 元，買 45 元午餐，還剩多少元？",kind:"sub",amount:55,accept:["100-45"],explain:"從原本的 100 元扣掉花出去的 45 元。"},
  {id:"M4",text:"礦泉水每瓶 20 元，買 3 瓶，總共多少元？",kind:"mul",amount:60,accept:["20*3","3*20","20+20+20"],explain:"每瓶 20 元，共 3 瓶，可以先用連加表示。"},
  {id:"M5",text:"麵包 25 元、牛奶 35 元，各買 1 個，共多少元？",kind:"add",amount:60,accept:["25+35","35+25"],explain:"把兩種商品的價錢合計。"},
  {id:"M6",text:"筆記本每本 30 元，買 2 本，共多少元？",kind:"mul",amount:60,accept:["30*2","2*30","30+30"],explain:"每本 30 元，共 2 本，可以用 30＋30 表示。"},
@@ -58,7 +58,7 @@ try{
 let tab="price",idx=0,feedback="";
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(e){console.warn("本裝置暫時不能儲存練習紀錄",e)}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(x){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]})}
-function speak(t){try{if(!("speechSynthesis" in window))return alert("目前瀏覽器不支援朗讀。");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";u.rate=.85;speechSynthesis.speak(u)}catch(e){alert("朗讀功能暫時無法使用。")}}
+function speak(t){try{if(!("speechSynthesis" in window))return alert("目前瀏覽器不支援朗讀。");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";u.rate=(function(){try{return +localStorage.getItem('daji-rate')||.85}catch(e){return .85}})();speechSynthesis.speak(u)}catch(e){alert("朗讀功能暫時無法使用。")}}
 function switchTab(t){if(!["price","math","report"].includes(t))return;tab=t;feedback="";render()}
 function render(){
  for(const name of ["Price","Math","Report"]){let node=document.getElementById("tab"+name);node.setAttribute("aria-current",tab===name.toLowerCase()?"page":"false")}
@@ -67,7 +67,7 @@ function render(){
  document.getElementById("lesson").innerHTML=tab==="price"?pricePage():tab==="math"?mathPage():reportPage();
 }
 function pricePage(){
- return '<section class="card"><div class="twocol"><div class="context"><h2>先看清楚標價</h2><p>大吉要買 1 個飯糰和 1 瓶無糖豆漿。他帶了 100 元。</p><div class="pricegrid"><div class="mini">飯糰（1 個）<strong>35 元</strong></div><div class="mini">無糖豆漿（1 瓶）<strong>30 元</strong></div></div><div class="toolbar"><button onclick="speak(\'大吉要買一個飯糰，三十五元，和一瓶無糖豆漿，三十元。他帶了一百元。\')">🔊 聽情境</button></div></div><div class="ask"><h2>找出關鍵資訊</h2><p>請先讀左邊的標價，再填入數字。</p><div class="field"><label for="price1">飯糰多少元？</label><input id="price1" type="number" inputmode="numeric" value="'+(state.priceDone?"35":"")+'"></div><div class="field"><label for="price2">豆漿多少元？</label><input id="price2" type="number" inputmode="numeric" value="'+(state.priceDone?"30":"")+'"></div><div class="toolbar"><button class="primary" onclick="checkPrice()">核對標價</button><button onclick="switchTab(\'math\')">前往數學八題</button></div>'+(feedback?'<div class="status '+(state.priceDone?"done":"warning")+'">'+esc(feedback)+'</div>':"")+'</div></div></section>';
+ return '<section class="card"><div class="twocol"><div class="context"><h2>先看清楚標價</h2><p>小星要買 1 個飯糰和 1 瓶無糖豆漿。他帶了 100 元。</p><div class="pricegrid"><div class="mini">飯糰（1 個）<strong>35 元</strong></div><div class="mini">無糖豆漿（1 瓶）<strong>30 元</strong></div></div><div class="toolbar"><button onclick="speak(\'小星要買一個飯糰，三十五元，和一瓶無糖豆漿，三十元。他帶了一百元。\')">🔊 聽情境</button></div></div><div class="ask"><h2>找出關鍵資訊</h2><p>請先讀左邊的標價，再填入數字。</p><div class="field"><label for="price1">飯糰多少元？</label><input id="price1" type="number" inputmode="numeric" value="'+(state.priceDone?"35":"")+'"></div><div class="field"><label for="price2">豆漿多少元？</label><input id="price2" type="number" inputmode="numeric" value="'+(state.priceDone?"30":"")+'"></div><div class="toolbar"><button class="primary" onclick="checkPrice()">核對標價</button><button onclick="switchTab(\'math\')">前往數學八題</button></div>'+(feedback?'<div class="status '+(state.priceDone?"done":"warning")+'">'+esc(feedback)+'</div>':"")+'</div></div></section>';
 }
 function checkPrice(){
  const a=document.getElementById("price1").value,b=document.getElementById("price2").value;

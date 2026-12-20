@@ -85,7 +85,7 @@ window.onmessage=e=>{if(e.data==='stop')try{r.stop()}catch(x){}};try{r.start();P
  cur={r,ended:false};wire(r,row,cur);
  try{r.start();L('start() 已呼叫');setBtn(true)}catch(e){row.err='start 失敗：'+e.message;L('start 失敗 '+e);draw()}
 };
-$('tts').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('小明在公車站等公車。他在哪裡等公車？');u.lang='zh-TW';u.rate=.85;u.onend=()=>L('朗讀結束（onend）');speechSynthesis.speak(u);L('開始朗讀')}catch(e){L('朗讀錯誤 '+e)}};
+$('tts').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('小明在公車站等公車。他在哪裡等公車？');u.lang='zh-TW';u.rate=(function(){try{return +localStorage.getItem('daji-rate')||.85}catch(e){return .85}})();u.onend=()=>L('朗讀結束（onend）');speechSynthesis.speak(u);L('開始朗讀')}catch(e){L('朗讀錯誤 '+e)}};
 let netT=null,netN=0;
 $('net').onclick=()=>{if(netT){clearInterval(netT);netT=null;$('net').textContent='模擬雲端同步：關';L('停止模擬連線');return}
  const api='https://script.google.com/macros/s/AKfycbw2uASLPtPBGTBlV9LsbMe3pqBlthch_Ve1fyKGbuhSIe9qkmsVsD_-7suQ7e18gvMPIA/exec';
