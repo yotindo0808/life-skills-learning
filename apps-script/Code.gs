@@ -15,6 +15,9 @@
  * 2. 執行「setup」。程式會補上代號和金鑰，並在執行紀錄列出每位學生的連結。
  * 3. 用那位學生的 iPad 打開他的連結一次，之後作答就會記在他名下。連結等於學生的通行證，只傳給那台 iPad。
  *
+ * 教師密碼：在「設定」分頁的 B1 格（4 位數字）。只有你能改；改了以後，各台 iPad 下次按「老師」就用新密碼。
+ *   第一次執行 setup 會先放一組隨機密碼，可以直接改成你要的。
+ *
  * 看紀錄：「作答紀錄」分頁每一列的「學生」欄是代號；「目前進度」分頁每位學生一列。
  *
  * 從舊版（只有一位學生）升級：
@@ -25,7 +28,7 @@
  */
 
 const SITE = 'https://yotindo0808.github.io/life-skills-learning/';
-const SH = { ev: '作答紀錄', st: '目前進度', stu: '學生名單' };
+const SH = { ev: '作答紀錄', st: '目前進度', stu: '學生名單', cfg: '設定' };
 const HEAD = {
   '作答紀錄': ['收到時間', '裝置時間', '課次', '步驟', '任務', '動作', '內容', '學生'],
   '目前進度': ['更新時間', '課次', '第幾步', '步驟名稱', '詳細（JSON）', '學生'],
@@ -44,6 +47,13 @@ function setup() {
     const have = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0];
     for (let i = 0; i < want.length; i++) if (!have[i]) sh.getRange(1, i + 1).setValue(want[i]);
   });
+  /* 教師密碼：設定分頁 B1，用文字格式才不會吃掉開頭的 0 */
+  let cfg = ss.getSheetByName(SH.cfg);
+  if (!cfg) cfg = ss.insertSheet(SH.cfg);
+  cfg.getRange('A1').setValue('教師密碼（4 位數字）');
+  cfg.getRange('B1').setNumberFormat('@');
+  if (!String(cfg.getRange('B1').getValue()).trim()) cfg.getRange('B1').setValue(String(Math.floor(Math.random() * 10000)).padStart(4, '0'));
+  cfg.getRange('A2').setValue('改密碼：直接改 B1 的數字。各台 iPad 下次按「老師」就要用新密碼。');
   const stu = ss.getSheetByName(SH.stu);
   /* 舊版只有一組學生金鑰：搬進學生名單當第一位，原本的學生連結照樣能用 */
   const old = p.getProperty('STUDENT_KEY');
@@ -67,8 +77,10 @@ function setup() {
   showKeys();
 }
 
-/* 在執行紀錄列出每位學生的連結 */
+/* 在執行紀錄列出教師密碼和每位學生的連結 */
 function showKeys() {
+  const pin = teacherPin_();
+  Logger.log('教師密碼：' + (pin || '（還沒設定）') + (pin && !/^\d{4}$/.test(pin) ? '　← 要是 4 位數字，iPad 上的數字鍵才能輸入' : ''));
   const list = students_();
   if (!list.length) Logger.log('學生名單還是空的：在「學生名單」分頁的「名字」欄填上學生，再執行一次 setup。');
   list.forEach(function (s) { Logger.log(s.id + (s.name ? '（' + s.name + '）' : '') + '：' + SITE + '?s=' + s.key); });
@@ -83,11 +95,28 @@ function students_() {
     .map(function (r) { return { id: String(r[0]), name: String(r[1] || '').trim(), key: String(r[2]) }; });
 }
 
+function teacherPin_() {
+  const cfg = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.cfg);
+  return cfg ? String(cfg.getRange('B1').getValue()).trim() : '';
+}
+
+/* 確認教師密碼；10 分鐘內錯 10 次就先暫停，避免被一直猜 */
+function checkPin_(pin) {
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('pinfail') || 0);
+  if (fails >= 10) return { ok: false, err: '錯太多次了，請 10 分鐘後再試' };
+  const want = teacherPin_();
+  if (want && String(pin || '') === want) return { ok: true };
+  cache.put('pinfail', String(fails + 1), 600);
+  return { ok: false, err: want ? '密碼不對，請再試一次' : '後台還沒設定教師密碼' };
+}
+
 function doGet() { return out({ ok: true, msg: '小星球連線中後端運作中' }); }
 
 function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, err: '格式錯誤' }); }
+  if (b.action === 'pin') return out(checkPin_(b.pin));
   if (b.action !== 'push') return out({ ok: false, err: '不認得的動作' });
   const lock = LockService.getScriptLock();
   try { lock.waitLock(8000); } catch (err) { return out({ ok: false, err: '忙碌中，稍後再試' }); }

@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* 小星球連線中｜學生設定：每位學生用自己的 iPad，這裡的設定只存在這台 iPad。
- * 教師密碼和其他頁面的「老師」按鈕共用（daji-pin）。 */
+ * 教師密碼在後台試算表「設定」分頁，和其他頁面的「老師」按鈕同一組。 */
 :root{color-scheme:light;--bg:#fbfaf7;--ink:#1f2430;--muted:#5b6170;--line:#d5dbe3;--accent:#e8772e;--ok:#2f7d5b;--help:#3a6fb0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Noto Sans TC","PingFang TC",sans-serif}
@@ -72,6 +72,7 @@ input[type=text]{font:inherit;padding:8px 12px;border:2px solid var(--line);bord
   <div class="row"><button class="btn pri" id="save">儲存設定</button><span class="msg" id="msg"></span></div>
 </main>
 <script src="../daji-config.js"></script>
+<script src="../teacher-pin.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -79,18 +80,15 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const arr=k=>{try{const v=JSON.parse(ls.get(k,'[]'));return Array.isArray(v)?v:[]}catch(e){return []}};
 
-/* ---- 教師密碼（和其他頁面的「老師」按鈕同一組） ---- */
-let PIN=ls.get('daji-pin',''),pinIn='',pinNew='';
-function pinShow(){$('pinMsg').textContent=!PIN?(pinNew?'請再輸入一次，確認密碼':'第一次使用：請設定 4 位數的教師密碼'):'請輸入教師密碼';$('pinDots').textContent='●'.repeat(pinIn.length)+'○'.repeat(4-pinIn.length)}
+/* ---- 教師密碼：向後台確認（teacher-pin.js） ---- */
+let pinIn='';
+function pinShow(){$('pinMsg').textContent='請輸入教師密碼';$('pinDots').textContent='●'.repeat(pinIn.length)+'○'.repeat(4-pinIn.length)}
 $('pinPad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}">${k}</button>`).join('');
 $('pinPad').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
  if(k==='⌫'){pinIn=pinIn.slice(0,-1);return pinShow()}
  if(pinIn.length>=4)return;pinIn+=k;pinShow();if(pinIn.length<4)return;
  const v=pinIn;pinIn='';
- setTimeout(()=>{
-  if(!PIN){if(!pinNew){pinNew=v;return pinShow()}if(v===pinNew){PIN=v;ls.set('daji-pin',PIN);return unlock()}pinNew='';$('pinMsg').textContent='兩次不一樣，請重新設定';return}
-  if(v===PIN)unlock();else{$('pinMsg').textContent='密碼不對，請再試一次';$('pinDots').textContent='○○○○'}
- },150)};
+ $('pinMsg').textContent='確認中……';DajiPin.check(v).then(ok=>{if(ok)return unlock();$('pinMsg').textContent=DajiPin.msg;$('pinDots').textContent='○○○○'})};
 pinShow();
 function unlock(){$('lock').hidden=true;$('main').hidden=false;load()}
 

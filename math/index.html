@@ -160,6 +160,8 @@ button:disabled{opacity:.45;cursor:default}
 .modal .box2{font-family:"Noto Sans TC","PingFang TC",sans-serif;background:#fff;border-radius:18px;padding:22px;max-width:420px;font-size:19px;display:grid;gap:14px}
 @media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.big{font-size:19px;padding:0 14px}}
 </style>
+<script src="../daji-config.js"></script>
+<script src="../teacher-pin.js"></script>
 </head>
 <body>
 <div class="app">
@@ -538,12 +540,11 @@ $('bHelp').onclick=()=>{log('我需要幫忙',{});note('老師知道了，等一
 
 /* ================= 教師面板與密碼 ================= */
 let PIN=lsGet('daji-pin',''),pinIn='',pinNew='',pinOk=false;
-function pinShow(){$('pinMsg').textContent=!PIN?(pinNew?'請再輸入一次，確認密碼':'第一次使用：請設定 4 位數的教師密碼'):'請輸入教師密碼';$('pinDots').textContent='●'.repeat(pinIn.length)+'○'.repeat(4-pinIn.length)}
+function pinShow(){$('pinMsg').textContent='請輸入教師密碼';$('pinDots').textContent='●'.repeat(pinIn.length)+'○'.repeat(4-pinIn.length)}
 $('pinPad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" style="min-height:64px;font-size:26px;background:#eef1f5">${k}</button>`:'<span></span>').join('');
 $('pinPad').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='⌫'){pinIn=pinIn.slice(0,-1);return pinShow()}
  if(pinIn.length<4)pinIn+=k;pinShow();if(pinIn.length<4)return;const v=pinIn;pinIn='';
- setTimeout(()=>{if(!PIN){if(!pinNew){pinNew=v;return pinShow()}if(v===pinNew){PIN=v;lsSet('daji-pin',PIN);pinOk=true;closePin();openP()}else{pinNew='';$('pinMsg').textContent='兩次不一樣，請重新設定';$('pinDots').textContent='○○○○'}return}
-  if(v===PIN){pinOk=true;closePin();openP()}else{$('pinMsg').textContent='密碼不對，請再試一次';$('pinDots').textContent='○○○○';log('教師密碼錯誤',{})}},150)};
+ $('pinMsg').textContent='確認中……';DajiPin.check(v).then(ok=>{if(ok){pinOk=true;closePin();openP()}else{$('pinMsg').textContent=DajiPin.msg;$('pinDots').textContent='○○○○';log('教師密碼錯誤',{})}})};
 function closePin(){$('pin').style.display='none';pinIn='';pinNew=''}
 $('pinCancel').onclick=closePin;
 function openP(){$('panel').classList.add('open');renderPanel()}
