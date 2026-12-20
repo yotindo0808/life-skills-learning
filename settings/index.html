@@ -110,7 +110,7 @@ function load(){
  };
  fetch('../pages.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(draw).catch(()=>{$('areas').innerHTML='<div class="sub">練習清單讀取失敗，請連上網路再開一次。</div>'});
  const api=((window.DAJI_CONFIG||{}).api)||'',key=ls.get('daji-skey','');
- $('cloud').textContent=!api?'這個網站還沒設定雲端同步，作答紀錄只存在這台 iPad。':key?'這台 iPad 已經連上一位學生的雲端紀錄，作答會傳給老師。要換學生，請用老師遙控頁「新增學生」給的連結重新打開網站。':'這台 iPad 還沒連上雲端紀錄。請到老師遙控頁「新增學生」，用那位學生的連結打開網站一次。';
+ $('cloud').textContent=!api?'這個網站還沒設定雲端同步，作答紀錄只存在這台 iPad。':key?'這台 iPad 已經連上一位學生的雲端紀錄，作答會傳給老師。要換學生，請用試算表「學生名單」產生的那位學生連結，重新打開網站一次。':'這台 iPad 還沒連上雲端紀錄。請在試算表「學生名單」新增這位學生、執行 setup，再用這台 iPad 打開他的連結一次。';
 }
 $('tryRate').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('星期六早上，爸爸帶我去游泳。');u.lang='zh-TW';u.rate=rate;const v=speechSynthesis.getVoices().find(x=>/zh[-_]TW/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
 $('save').onclick=()=>{
