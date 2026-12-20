@@ -87,23 +87,23 @@ a.card.new{border-color:var(--accent)}
     </section>
     <div id="err"></div>
   </main>
-  <footer class="foot"><span id="where">作答紀錄只存在這台 iPad。</span>　封存的舊內容：<span id="arch"></span>　家長／老師：<a href="./settings/">學生設定</a>　老師用：<a href="./paper/">紙本練習</a>　<a href="./mic-test/">語音測試</a></footer>
+  <footer class="foot"><span id="where">作答紀錄只存在這台裝置。</span>　封存的舊內容：<span id="arch"></span>　家長／老師：<a href="./settings/">學生設定</a>　老師用：<a href="./paper/">紙本練習</a>　<a href="./mic-test/">語音測試</a></footer>
 </div>
 <script src="./daylog.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-/* 學生連結 ?s=金鑰：記在這台 iPad，所有頁面共用 */
+/* 學生連結 ?s=金鑰：記在這台裝置，所有頁面共用 */
 try{const k=new URLSearchParams(location.search).get('s');if(k){if(k!==localStorage.getItem('daji-skey')){localStorage.removeItem('daji-lastcmd');localStorage.removeItem('daji-queue')}localStorage.setItem('daji-skey',k);history.replaceState(null,'',location.pathname)}}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=h=>/^\.\/[a-z0-9][a-z0-9\-]*\/(#[a-z0-9\-]+)?$/.test(String(h))?h:null;
 /* 學生名字：老師在「學生設定」或雲端名單設定；沒設定就不顯示 */
 let NAME='';try{NAME=(localStorage.getItem('daji-name')||'').trim()}catch(e){}
-/* 這台 iPad 要隱藏的練習區與每日練習（學生設定） */
+/* 這台裝置 要隱藏的練習區與每日練習（學生設定） */
 const lsArr=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
 const HIDE_AREAS=lsArr('daji-hide-areas'),HIDE_DAILY=lsArr('daji-hide-daily');
 /* 用老師給的學生連結打開過的 iPad，紀錄會傳到老師的試算表；其他人只存在自己的 iPad */
-try{if(localStorage.getItem('daji-skey'))$('where').textContent='這台 iPad 的作答紀錄會傳給老師。'}catch(e){}
+try{if(localStorage.getItem('daji-skey'))$('where').textContent='這台裝置 的作答紀錄會傳給老師。'}catch(e){}
 const WK='日一二三四五六';const d0=new Date();
 $('today').textContent=`${NAME?NAME+'，':''}今天：${d0.getMonth()+1} 月 ${d0.getDate()} 日（${WK[d0.getDay()]}）`;
 const COLOR={story:'#3a6fb0',speak:'#e8772e',numsense:'#2f7d5b',math:'#8a5cc2',chat:'#c2477a',daily:'#1f2430'};

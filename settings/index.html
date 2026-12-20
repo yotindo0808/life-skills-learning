@@ -6,7 +6,7 @@
 <title>學生設定｜小星球連線中</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* 小星球連線中｜學生設定：每位學生用自己的 iPad，這裡的設定只存在這台 iPad。
+/* 小星球連線中｜學生設定：每位學生用自己的 iPad，這裡的設定只存在這台裝置。
  * 給家長或老師用：大人按住按鈕 3 秒就能打開，不用密碼（公開分享時家長也能調）。
  * 課程頁裡的「老師」面板（判對錯、跳題、清除紀錄）仍要後台的教師密碼。 */
 :root{color-scheme:light;--bg:#fbfaf7;--ink:#1f2430;--muted:#5b6170;--line:#d5dbe3;--accent:#e8772e;--ok:#2f7d5b;--help:#3a6fb0}
@@ -41,7 +41,7 @@ input[type=text]{font:inherit;padding:8px 12px;border:2px solid var(--line);bord
 </head>
 <body>
 <div class="lock" id="lock"><div class="box"><div>這一頁給家長或老師調整設定。</div><button id="hold"><i id="holdBar"></i><span>大人請按住 3 秒</span></button><div class="sub" id="holdMsg">按住不要放，條子跑滿就會打開。</div><a href="../">回首頁</a></div></div>
-<header><h1>學生設定（只改這台 iPad）</h1><a href="../">回首頁</a></header>
+<header><h1>學生設定（只改這台裝置）</h1><a href="../">回首頁</a></header>
 <main id="main" hidden>
   <section>
     <h2>學生名字</h2>
@@ -110,12 +110,12 @@ function load(){
  };
  fetch('../pages.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(draw).catch(()=>{$('areas').innerHTML='<div class="sub">練習清單讀取失敗，請連上網路再開一次。</div>'});
  const api=((window.DAJI_CONFIG||{}).api)||'',key=ls.get('daji-skey','');
- $('cloud').textContent=!api||!key?'作答紀錄只存在這台 iPad，不會傳給任何人。換 iPad 或清除瀏覽器資料，紀錄就會不見。':key?'這台 iPad 已經連上一位學生的雲端紀錄，作答會傳給老師。要換學生，請用試算表「學生名單」產生的那位學生連結，重新打開網站一次。':'這台 iPad 還沒連上雲端紀錄。請在試算表「學生名單」新增這位學生、執行 setup，再用這台 iPad 打開他的連結一次。';
+ $('cloud').textContent=!api||!key?'作答紀錄只存在這台裝置，不會傳給任何人。換裝置或清除瀏覽器資料，紀錄就會不見。':key?'這台裝置 已經連上一位學生的雲端紀錄，作答會傳給老師。要換學生，請用試算表「學生名單」產生的那位學生連結，重新打開網站一次。':'這台裝置 還沒連上雲端紀錄。請在試算表「學生名單」新增這位學生、執行 setup，再用這台裝置 打開他的連結一次。';
 }
 $('tryRate').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('星期六早上，爸爸帶我去游泳。');u.lang='zh-TW';u.rate=rate;const v=speechSynthesis.getVoices().find(x=>/zh[-_]TW/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
 $('save').onclick=()=>{
  const n=$('name').value.trim();if(n)ls.set('daji-name',n);else ls.del('daji-name');
- ls.set('daji-name-local','1');   /* 老師在這台 iPad 設過名字，雲端名單的名字就不蓋過去 */
+ ls.set('daji-name-local','1');   /* 老師在這台裝置 設過名字，雲端名單的名字就不蓋過去 */
  ls.set('daji-rate',String(rate));
  ls.set('daji-zhuyin',zy?'on':'off');
  const off=sel=>[...document.querySelectorAll(sel)].filter(x=>!x.checked);
