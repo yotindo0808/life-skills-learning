@@ -7,7 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* 小星球連線中｜學生設定：每位學生用自己的 iPad，這裡的設定只存在這台裝置。
- * 給家長或老師用：大人按住按鈕 3 秒就能打開，不用密碼（公開分享時家長也能調）。
+ * 給家長或老師用：首頁右上角「大人設定」進來，輸入 5 碼大人常識密碼就能打開（公開分享時家長也能調）。
+ * 密碼題目固定：第 1 碼綜合所得稅申報月份、第 2 碼總統任期、第 3～5 碼台灣國際電話國碼。連錯 3 次要等 1 分鐘。
  * 課程頁裡的「老師」面板（判對錯、跳題、清除紀錄）仍要後台的教師密碼。 */
 :root{color-scheme:light;--bg:#fbfaf7;--ink:#1f2430;--muted:#5b6170;--line:#d5dbe3;--accent:#e8772e;--ok:#2f7d5b;--help:#3a6fb0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -33,14 +34,37 @@ input[type=text]{font:inherit;padding:8px 12px;border:2px solid var(--line);bord
 .cloud{font-size:17px;background:var(--bg);border-radius:12px;padding:10px 14px}
 .lock{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:10}
 .lock .box{background:#fff;border:2px solid var(--line);border-radius:20px;padding:24px;text-align:center;display:grid;gap:12px}
-#hold{position:relative;overflow:hidden;font:inherit;font-size:22px;min-height:80px;min-width:260px;border:3px solid var(--help);border-radius:18px;background:#fff;color:var(--ink);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
-#hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:#dce8f6;z-index:0}
-#hold span{position:relative;z-index:1}
-@media (prefers-reduced-motion:reduce){#hold i{transition:none}}
+.lock{overflow:auto;padding:16px}
+.lock .box{width:min(100%,460px);gap:14px}
+.lock h2{font-size:24px}
+.clues{margin:0;padding:12px 16px;list-style:none;text-align:left;background:var(--bg);border-radius:14px;display:grid;gap:6px;font-size:18px}
+.clues b{color:var(--help);font-weight:500}
+.slots{display:flex;justify-content:center;gap:8px}
+.slots span{width:46px;height:56px;border:2px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:28px;background:#fff}
+.slots span.f{border-color:var(--help)}
+.slots.bad span{border-color:#c0392b}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;-webkit-user-select:none;user-select:none}
+.pad button{font:inherit;font-size:26px;min-height:60px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.pad button:active{background:#e8eef6}
+.pad button[disabled]{opacity:.4;cursor:default}
+.pad .fn{font-size:18px}
+#pinMsg{min-height:26px;color:#8a4b10}
 </style>
 </head>
 <body>
-<div class="lock" id="lock"><div class="box"><div>這一頁給家長或老師調整設定。</div><button id="hold"><i id="holdBar"></i><span>大人請按住 3 秒</span></button><div class="sub" id="holdMsg">按住不要放，條子跑滿就會打開。</div><a href="../">回首頁</a></div></div>
+<div class="lock" id="lock"><div class="box">
+  <h2>大人設定</h2>
+  <div class="sub">這一頁給家長或老師調整這台裝置的設定。請依下面的題目輸入 5 碼密碼。</div>
+  <ol class="clues">
+    <li><b>第 1 碼</b>　綜合所得稅在每年幾月申報？</li>
+    <li><b>第 2 碼</b>　總統一任幾年？</li>
+    <li><b>第 3～5 碼</b>　台灣的國際電話國碼「＋＿＿＿」</li>
+  </ol>
+  <div class="slots" id="slots"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="pad" id="pad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="c" class="fn">清除</button><button data-k="0">0</button><button data-k="b" class="fn">刪一個</button></div>
+  <div id="pinMsg" role="status"></div>
+  <a href="../">回首頁</a>
+</div></div>
 <header><h1>學生設定（只改這台裝置）</h1><a href="../">回首頁</a></header>
 <main id="main" hidden>
   <section>
@@ -69,6 +93,10 @@ input[type=text]{font:inherit;padding:8px 12px;border:2px solid var(--line);bord
     <div class="checks" id="daily"></div>
   </section>
   <section>
+    <h2>練習頁的「老師」按鈕</h2>
+    <div class="sub">各練習頁右上角的「老師」按鈕，是給學校老師上課時用的（判對錯、跳題、清除紀錄），要輸入學校老師的密碼。家長在家使用不需要它。</div>
+  </section>
+  <section>
     <h2>雲端紀錄</h2>
     <div class="cloud" id="cloud"></div>
   </section>
@@ -82,16 +110,25 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const arr=k=>{try{const v=JSON.parse(ls.get(k,'[]'));return Array.isArray(v)?v:[]}catch(e){return []}};
 
-/* ---- 大人按住 3 秒才打開（避免學生自己亂按） ---- */
-{let t0=0,raf=0;const HOLD=3000;
- const stop=()=>{cancelAnimationFrame(raf);t0=0;$('holdBar').style.width='0'};
- const tick=()=>{const p=Math.min(1,(Date.now()-t0)/HOLD);$('holdBar').style.width=(p*100)+'%';if(p>=1){stop();unlock()}else raf=requestAnimationFrame(tick)};
- const start=e=>{e.preventDefault();if(t0)return;t0=Date.now();raf=requestAnimationFrame(tick)};
- $('hold').addEventListener('pointerdown',start);
- ['pointerup','pointerleave','pointercancel'].forEach(x=>$('hold').addEventListener(x,()=>{if(t0&&Date.now()-t0<HOLD)$('holdMsg').textContent='還不夠久，再按住一次。';stop()}));
- $('hold').addEventListener('contextmenu',e=>e.preventDefault());
- $('hold').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)start(e)});
- $('hold').addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')stop()});}
+/* ---- 大人常識密碼才打開（避免學生自己亂按）：5 碼，連錯 3 次等 1 分鐘 ---- */
+{const CODE='54886',LEN=5,MAXFAIL=3,WAIT=60000;let pin='',timer=0;
+ const now=()=>Date.now();
+ const waitLeft=()=>Math.max(0,(+ls.get('daji-adult-wait','0')||0)-now());
+ function paint(bad){$('slots').classList.toggle('bad',!!bad);[...$('slots').children].forEach((x,k)=>{x.textContent=k<pin.length?'●':'';x.classList.toggle('f',k<pin.length)})}
+ function lockPad(){const w=waitLeft();$('pad').querySelectorAll('button').forEach(b=>b.disabled=w>0);
+  if(w>0){$('pinMsg').textContent=`錯太多次了，請等 ${Math.ceil(w/1000)} 秒再試。`;clearTimeout(timer);timer=setTimeout(lockPad,1000)}
+  else if(/等/.test($('pinMsg').textContent))$('pinMsg').textContent=''}
+ function check(){
+  if(pin===CODE){ls.del('daji-adult-fail');ls.del('daji-adult-wait');pin='';paint();unlock();return}
+  const f=(+ls.get('daji-adult-fail','0')||0)+1;pin='';paint(true);setTimeout(()=>paint(),600);
+  if(f>=MAXFAIL){ls.set('daji-adult-wait',String(now()+WAIT));ls.del('daji-adult-fail');lockPad()}
+  else{ls.set('daji-adult-fail',String(f));$('pinMsg').textContent=`密碼不對，再想想看。（還可以試 ${MAXFAIL-f} 次）`}}
+ function press(k){if(waitLeft()>0)return;
+  if(k==='c')pin='';else if(k==='b')pin=pin.slice(0,-1);else if(/^\d$/.test(k)&&pin.length<LEN)pin+=k;
+  paint();if(pin.length===LEN)check()}
+ $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)});
+ document.addEventListener('keydown',e=>{if(!$('lock').hidden){if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('b');else if(e.key==='Escape')press('c')}});
+ paint();lockPad();}
 function unlock(){$('lock').hidden=true;$('main').hidden=false;load()}
 
 /* ---- 設定內容 ---- */

@@ -20,6 +20,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:22px/1.5 "Bpmf Iansui",
 body.nozy{font-family:"Iansui","Noto Sans TC","PingFang TC",sans-serif}
 .zy{font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:17px;min-height:44px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 14px;color:var(--ink);cursor:pointer}
 .zy b{color:var(--accent)}
+a.zy.adult{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+@media (max-width:760px){.top{gap:10px;padding:0 14px}.top h1 small{display:none}}
 .today{margin-left:auto;font-size:20px;color:var(--muted)}
 .main{padding:22px 24px 30px;display:grid;gap:22px;align-content:start;max-width:1200px;width:100%;margin:0 auto}
 h2{margin:0 0 10px;font-size:22px;font-weight:400;color:var(--muted)}
@@ -78,7 +80,7 @@ a.card.new{border-color:var(--accent)}
 </head>
 <body>
 <div class="app">
-  <header class="top"><h1 id="hello">小星球連線中<small>日常獨立互動練習所</small></h1><div class="today" id="today"></div><button class="zy" id="zyBtn"></button></header>
+  <header class="top"><h1 id="hello">小星球連線中<small>日常獨立互動練習所</small></h1><div class="today" id="today"></div><button class="zy" id="zyBtn"></button><a class="zy adult" href="./settings/">⚙ 大人設定</a></header>
   <main class="main">
     <section id="dailySec" hidden><h2>今天的練習</h2><div id="daily"></div></section>
     <section><h2>練習區</h2><div class="areas" id="areas"></div></section>
@@ -87,7 +89,7 @@ a.card.new{border-color:var(--accent)}
     </section>
     <div id="err"></div>
   </main>
-  <footer class="foot"><span id="where">作答紀錄只存在這台裝置。</span>　封存的舊內容：<span id="arch"></span>　家長／老師：<a href="./settings/">學生設定</a>　老師用：<a href="./paper/">紙本練習</a>　<a href="./mic-test/">語音測試</a></footer>
+  <footer class="foot"><span id="where">作答紀錄只存在這台裝置。</span>　封存的舊內容：<span id="arch"></span>　家長／老師：<a href="./settings/">大人設定</a>　老師用：<a href="./paper/">紙本練習</a>　<a href="./mic-test/">語音測試</a></footer>
 </div>
 <script src="./daylog.js"></script>
 <script>
