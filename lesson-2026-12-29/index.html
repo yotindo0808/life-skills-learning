@@ -95,6 +95,7 @@ button:focus-visible{outline:4px solid var(--help);outline-offset:2px}
 .nowplay{font-size:24px;background:#fff;border-radius:16px;padding:10px 20px;min-width:220px}
 .score{font-size:17px;background:#e6f4ec;color:var(--ok);padding:4px 12px;border-radius:999px;white-space:nowrap}
 .skipsay{display:block;margin:10px 0;font-size:18px;min-height:52px;padding:8px 18px;border-radius:14px;border:2px dashed #b9772e;background:#fff8ef;color:#7a4a12}
+.startb.small{font-size:18px;min-height:48px;opacity:.85}
 </style>
 <script src="../teacher-pin.js"></script>
 </head>
@@ -177,6 +178,9 @@ const QC=[
   alt:{q:'是誰拿出了傘？',ans:'媽媽',keys:[['媽媽']],opts:['媽媽','老闆','NAME'],src:[7]}},
  {q:'回到家，NAME把橘子放在哪裡？',ans:'冰箱',keys:[['冰箱']],opts:['冰箱','桌上','書包'],src:[8],
   alt:{q:'NAME說下次想怎麼樣？',ans:'自己來買',keys:[['自己']],opts:['自己來買','再跟媽媽來','不要再來'],src:[8]}}];
+/* 每題從上一題答案那一句開始聽，不用每次從第 1 句（換問法用原題的起點） */
+function setFrom(list){list.forEach((q,i)=>{q.from=Math.max(1,Math.min(i?list[i-1].src[0]:1,q.src[0]));if(q.alt)q.alt.from=Math.max(1,Math.min(q.from,q.alt.src[0]))})}
+setFrom(PRACTICE);setFrom(QC);
 const POINTS=['星期六早上九點','和媽媽去市場','水果攤：六顆橘子、一串香蕉','橘子一顆十元，一共六十元','拿一百元，找回四十元','麵包店：兩個紅豆麵包','下雨了，有點擔心','媽媽拿傘，一起撐傘回家','橘子放進冰箱','下次想自己來買'];
 
 /* ---------- 步驟 ---------- */
@@ -263,7 +267,7 @@ function qView(q,x,story){
  if(x.msg)R+=`<div class="msg ${x.msgGood?'good':''}">${esc(nm(x.msg))}</div>`;
  let L='';
  if(ph==='find'){
-  L=`<div class="scene">${SNAME[story]}</div><div class="nowplay" id="nowPlay"></div><button class="startb" data-seq="1">從第 1 句開始聽</button><button class="hit" id="hitBtn" data-hit="1" disabled>就是這句！</button>`;
+  L=`<div class="scene">${SNAME[story]}</div><div class="nowplay" id="nowPlay"></div><button class="startb" data-seq="${q.from||1}">從第 ${q.from||1} 句開始聽</button>${(q.from||1)>1?'<button class="startb small" data-seq="1">從第 1 句開始</button>':''}<button class="hit" id="hitBtn" data-hit="1" disabled>就是這句！</button>`;
   R+=`<div class="say">故事會一句一句播。<br>聽到答案，就按綠色的「就是這句！」</div>`}
  else{const sIdx=x.found;
   L=`<div class="scene">${SNAME[story]}｜第 ${sIdx} 句</div><button class="startb" data-again="${sIdx}">再聽第 ${sIdx} 句</button>${showText?`<div class="stext">${esc(nm(STORY[story][sIdx-1]))}</div>`:''}`;
@@ -272,18 +276,18 @@ function qView(q,x,story){
   else if(ph==='done')R+=`<div class="msg good">這一題完成了！按「我做好了」。</div>`}
  return {L,R}}
 function qNeed(x){if(srOn)return '先說完喔。';
- if(x.phase==='find')return P.seq?'聽到答案，就按綠色的「就是這句！」':'按「從第 1 句開始聽」。';
+ if(x.phase==='find')return P.seq?'聽到答案，就按綠色的「就是這句！」':'按「開始聽」。';
  if(x.phase==='say'){if(x.needReplay&&!x.replayed)return '先在左邊再聽一次這一句。';return x.tries.length>(x.base||0)?'':'先按藍色按鈕，說出答案喔。'}
  if(x.phase==='opt')return x.choice?'':'先選一個喔。';return ''}
 /* 按「就是這句」 */
 function hit(){const q=cq(),x=cx();if(!q||x.phase!=='find'||!P.seq)return;
  const sIdx=P.idx>0?P.idx:(Date.now()-P.lastEnd<1800?P.last:-1);const story=S[cur].story;stopAll();
- if(sIdx<1){x.msg='還沒播到喔。從第 1 句再聽一次。';x.msgGood=false;return render()}
+ if(sIdx<1){x.msg='還沒播到喔。再聽一次。';x.msgGood=false;return render()}
  const ok=q.src.includes(sIdx);log('就是這句',{句:sIdx,正確:ok});
  if(ok){x.found=sIdx;x.findResult=x.findWrong?'第二次找到':'一次找到';x.phase='say';x.base=x.tries.length;x.msg='找到了！答案就在這一句。';x.msgGood=true;render();return speak('答案是什麼？說說看。')}
  x.findWrong++;
  if(x.findWrong>=2){x.found=q.src[0];x.findResult='提示後找到';x.phase='say';x.base=x.tries.length;x.needReplay=true;x.replayed=false;x.msg=`答案在第 ${q.src[0]} 句。先聽這一句，再說答案。`;x.msgGood=false;render();return playStory(story,[q.src[0]])}
- x.msg='不是這一句。從第 1 句再聽一次，聽到答案再按。';x.msgGood=false;render()}
+ x.msg=`不是這一句。從第 ${q.from||1} 句再聽一次，聽到答案再按。`;x.msgGood=false;render()}
 /* 按「我做好了」時，題目的判斷 */
 function qNext(q,x){
  if(x.phase==='say'){const t=x.tries[x.tries.length-1].text;const j=judge(q,t);x.lastOk=j.ok;log('自動判斷',{說的:t,正確:j.ok,多回答:j.extra});
@@ -341,7 +345,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.dataset.mic){micStart(t.dataset.mic==='2');return}
  if(t.dataset.skipsay){const q=cq(),x=cx();if(q&&x&&x.phase==='say'){x.phase='opt';x.usedOpts=true;x.lowPass=true;x.sayWrong=Math.max(x.sayWrong||0,1);x.msg='沒關係，這次用選的。老師之後會聽你再說一次。';x.msgGood=false;log('辨識不到，改用選項',{});render()}return}
  if(t.dataset.kbd){const v=($('kbdIn')||{}).value||'';if(v.trim())addTry(v.trim(),'鍵盤');else{const x=cx();if(x){x.kbdEmpty=(x.kbdEmpty||0)+1;render()}}return}
- if(t.dataset.seq){const st0=s.story;x.msg='';log('從第1句開始聽',{});render();playStory(st0,STORY[st0].map((_,i)=>i+1),900,()=>{const xx=cx();if(xx.phase==='find'){xx.msg='故事播完了，都沒有按。再聽一次，聽到答案就按。';xx.msgGood=false;render()}});markPlay();return}
+ if(t.dataset.seq){const st0=s.story,f0=Math.max(1,+t.dataset.seq||1);x.msg='';x.from0=f0;log('開始聽',{從第幾句:f0});render();playStory(st0,STORY[st0].map((_,i)=>i+1).slice(f0-1),600,()=>{const xx=cx();if(xx.phase==='find'){xx.msg='故事播完了，都沒有按。再聽一次，聽到答案就按。';xx.msgGood=false;render()}});markPlay();return}
  if(t.dataset.hit){hit();return}
  if(t.dataset.again){log('再聽這一句',{句:+t.dataset.again});playStory(s.story,[+t.dataset.again]);return}
  if(t.dataset.all){log('聽整個故事',{});playStory(t.dataset.all,STORY[t.dataset.all].map((_,i)=>i+1));return}
