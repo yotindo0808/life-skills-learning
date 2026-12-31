@@ -54,7 +54,7 @@
     }, 450);
   }
   function fixTips() {
-    if (!IOS) return;
+    return;   /* 不再改提示文字（鍵盤聽寫模式已停用） */
     document.querySelectorAll('.sub').forEach(e => {
       if (/藍色按鈕沒反應的話|請點下面的格子，按鍵盤上的麥克風說/.test(e.textContent)) e.textContent = '按藍色按鈕，再按鍵盤上的 🎤 說。說完停一下，就會自動送出。';
     });
@@ -102,7 +102,9 @@
 
   window.DajiDict = {
     /* iPad 上一律用鍵盤聽寫 */
-    use() { return IOS && !!document.getElementById('kbdIn'); },
+    /* 12/31 起停用：數學小站實測網頁語音辨識在他的 iPad 上可以連續使用，鍵盤聽寫反而會擋住畫面。
+       改回所有頁面都跟數學小站一樣用網頁語音辨識；鍵盤只在辨識出錯時才出現。 */
+    use() { return false; },
     start() {
       const i = document.getElementById('kbdIn'); if (!i) return false;
       try { speechSynthesis.cancel(); } catch (e) {}
